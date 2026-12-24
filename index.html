@@ -763,7 +763,7 @@ async function runAI(){if(!MATCHES.length)return;if(!aiReady()){openSet('Pour la
  $('aiBtn').disabled=false;aiPanel()}
 $('aiBtn').addEventListener('click',runAI);
 /* ---------- 11. Application : analyses enregistrées, import multiple ou successif, IA hors de Claude, questions à l'IA ---------- */
-const APP_VER='1.2.2',IA_MODEL='claude-opus-5-5',IA_KEY='rapport-ia-key';
+const APP_VER='1.2.3',IA_MODEL='claude-opus-5-5',IA_KEY='rapport-ia-key';
 const BLANK=()=>({phrase:'',words:['','',''],keys:[{t:'',c:''},{t:'',c:''},{t:'',c:''}],msg:{},sel:{}});
 let CUR=null,DB=null,MEMDB={},SAVE_T=null,CHATBUSY=false;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1010,7 +1010,7 @@ function aiErr(e){const m=String(e&&e.message||e);if(e&&e.code==='rate_limited')
 function openSet(ctx){$('setCtx').textContent=ctx||(SAMPLE?'Dans Claude, l’IA passe par votre compte Claude : la clé ne sert que dans l’appli installée.':'');$('keyIn').value='';
  const k=keyGet();$('keyMsg').textContent=k?'Clé enregistrée sur cet appareil : …'+k.slice(-4):'Aucune clé sur cet appareil.';$('verMsg').textContent='Rapport adversaire '+APP_VER;$('whoIn').value=who()==='?'?'':who();const sc=syncCfg();$('cfgIn').value=sc?JSON.stringify(sc):'';$('phIn').value='';$('pwIn').value='';$('emIn').value=SY.user?SY.user.email:(localStorage.getItem('rapport-sync-email')||'');$('syncMsg').textContent=syncText(true);$('setDlg').showModal()}
 $('setBtn').addEventListener('click',()=>openSet());
-$('setDlg').addEventListener('close',()=>{const v=$('setDlg').returnValue;if(v==='sync')syncConnect();if(v==='unsync')syncLogout();try{if(v==='save')localStorage.setItem('rapport-auteur',$('whoIn').value.trim());if(v==='save'&&$('keyIn').value.trim())localStorage.setItem(IA_KEY,$('keyIn').value.trim());if(v==='del')localStorage.removeItem(IA_KEY)}catch(_){}aiPanel();chatRender()});
+$('setDlg').addEventListener('close',()=>{const v=$('setDlg').returnValue;if(v==='sync'||(v==='save'&&$('emIn').value.trim()&&$('pwIn').value))syncConnect();if(v==='unsync')syncLogout();try{if((v==='save'||v==='sync')&&$('whoIn').value.trim())localStorage.setItem('rapport-auteur',$('whoIn').value.trim());if((v==='save'||v==='sync')&&$('keyIn').value.trim())localStorage.setItem(IA_KEY,$('keyIn').value.trim());if(v==='del')localStorage.removeItem(IA_KEY)}catch(_){}aiPanel();chatRender()});
 
 /* ---- Questions à l'IA, à l'issue d'une analyse ---- */
 const CHAT_RULES=`Tu es analyste vidéo de l'équipe de France masculine de handball. Le staff t'interroge sur un futur adversaire. Tu disposes du DOSSIER de faits calculés par l'application (JSON), du RAPPORT déjà rédigé et de l'ÉCHANGE précédent.
