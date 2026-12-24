@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D1B4C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rapport">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<script>/* projet Firebase de la synchro (identifiants publics : la protection vient des comptes, des règles et du chiffrement) */window.SYNC_CONFIG={apiKey:"AIzaSyAcV2OoBlMKn8YW-4sObMQ9FqDo5Hfe5ZE",authDomain:"rapport-adversaire.firebaseapp.com",projectId:"rapport-adversaire",storageBucket:"rapport-adversaire.firebasestorage.app",messagingSenderId:"917707768554",appId:"1:917707768554:web:4d82896f20e93373500d93"};</script>
+<title>Rapport adversaire</title>
+<style>
+/* VOICE: un dossier d'avant-match fédéral : direct, une idée par page, rien de décoratif.
+   IDEA: le rapport est un carnet A4 portrait que le coach feuillette sur son téléphone ; l'écran montre les pages telles qu'elles partiront en PDF.
+   PICTURE: chaque page porte un grand visuel calculé depuis les CSV : pictogrammes, chaîne de jeu, couloirs, zones, réseau, petits multiples.
+   COLOUR and TYPE: marine #0D1B4C, citron vert #C6F432, bleu #1F55E0, rouge #E3343F pour les alertes ; FFHand + Poppins.
+   LAYOUT: barre d'outils (import, équipe, matchs), puis les 8 pages, chacune précédée de son éditeur (masqué à l'impression). */
+@font-face{font-family:FFHand;src:url(assets/ffhand.woff2) format("woff2");font-display:block}
+@font-face{font-family:Poppins;src:url(assets/poppins-400.ttf);font-weight:400;font-display:block}
+@font-face{font-family:Poppins;src:url(assets/poppins-600.ttf);font-weight:600;font-display:block}
+@font-face{font-family:Poppins;src:url(assets/poppins-700.ttf);font-weight:700;font-display:block}
+:root{color-scheme:light dark;--navy:#0D1B4C;--lime:#C6F432;--A:#1F55E0;--B:#E3343F;--bg:light-dark(#E6EBF5,#060D28);--card:light-dark(#fff,#111E4E);--ink:light-dark(#0D1B4C,#E8EDFA);--mute:light-dark(#56638A,#A9B5D6);--line:light-dark(#D3DBEC,#26357095)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:FFHand,Poppins,sans-serif;font-weight:400;margin:0;line-height:1.05}
+button,input,select{font:inherit}
+.bar{background:var(--navy) url(assets/fond.jpg) center/cover;color:#fff;padding:12px max(3vw,14px)}
+.brow{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.brow img.lg{width:46px;height:46px;border-radius:12px}
+.brow h1{font-size:30px;margin-right:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--lime);color:var(--navy);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+select.sel{min-height:44px;border-radius:10px;padding:0 10px;border:1px solid rgba(255,255,255,.4);background:#0D1B4C;color:#fff}
+.tool{max-width:1100px;margin:12px auto;padding:0 max(3vw,14px);display:grid;gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.box h2{font-size:20px;margin-bottom:6px}
+table.mt{width:100%;border-collapse:collapse;font-size:13px}
+table.mt th,table.mt td{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+table.mt th{color:var(--mute);font-weight:600;font-size:12px}
+table.mt td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.t-ok{background:#DDF7B0;color:#2D4A00}.t-m{background:#FFE9C7;color:#7A4300}.t-ko{background:#FFE1E3;color:#8A0F18}
+details.box summary{cursor:pointer;font-weight:600;min-height:32px}
+.chk{font-size:13px;columns:2;column-gap:24px;margin-top:8px}
+@media(max-width:700px){.chk{columns:1}}
+.chk div{break-inside:avoid;margin-bottom:4px}
+.chk b{font-weight:600}
+.msgline{font-size:13px;color:var(--mute)}
+/* pages */
+.pages{max-width:1100px;margin:0 auto;padding:0 max(3vw,14px) 60px;display:grid;gap:18px}
+.ed{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.ed h3{font-size:20px}
+.ed label{font-size:12px;font-weight:600;color:var(--mute);display:block}
+.ed input[type=text]{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink);font-size:16px}
+.ed .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.ed .row3{grid-template-columns:minmax(0,1fr)}}
+.cands{display:grid;gap:6px}
+.cand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px}
+.cand input{width:22px;height:22px;accent-color:var(--A)}
+.cand small{color:var(--mute);white-space:nowrap}
+.cand.none{display:block;color:var(--mute)}
+.pw{position:relative;width:100%}
+.page{width:794px;height:1123px;background:#fff;color:#0D1B4C;position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden;display:flex;flex-direction:column;font-size:15px;line-height:1.4;box-shadow:0 12px 40px rgba(5,12,40,.3)}
+.page .ph{height:96px;background:#0D1B4C;color:#fff;display:flex;align-items:center;gap:16px;padding:0 34px;flex:none}
+.page .ph img{width:52px;height:52px;border-radius:13px}
+.page .ph h2{font-size:38px;line-height:1;white-space:nowrap}
+.page .ph .pn{margin-left:auto;text-align:right;font-size:12px;color:#C9D3EE;white-space:nowrap}
+.page .ph .pn b{display:block;font-family:FFHand;font-weight:400;font-size:40px;color:#C6F432;line-height:1}
+.page .pb{flex:1;padding:26px 34px 0;display:flex;flex-direction:column;gap:18px}
+.page .msg{font-weight:700;font-size:23px;line-height:1.3;border-left:8px solid #1F55E0;background:#EEF3FF;padding:14px 18px;border-radius:10px}
+.page .msg.empty{color:#9AA6C4;font-weight:600}
+.page .tg{display:grid;grid-template-columns:235px minmax(0,1fr) 92px;gap:8px 14px;align-items:center}
+.tg-l{font-weight:600;font-size:15px;line-height:1.15}.tg-l small,.tg-v small{display:block;font-weight:400;font-size:11px;color:#56638A}
+.tg-b{height:22px;background:#EEF1F8;border-radius:6px;display:flex;overflow:hidden}.tg-b i{display:block;height:100%}
+.tg-v{text-align:right;white-space:nowrap}.tg-v b{font-family:FFHand;font-weight:400;font-size:26px;line-height:1}
+.gs2{display:grid;grid-template-columns:430px minmax(0,1fr);gap:20px}.gs2 .lab{margin-bottom:6px}
+.fin{display:grid;gap:8px}.fin div{display:flex;align-items:baseline;gap:8px;background:#F4F7FD;border-radius:10px;padding:8px 12px}.fin span{flex:1;font-weight:600}.fin b{font-family:FFHand;font-weight:400;font-size:28px;color:#1F55E0;line-height:1}.fin small{font-size:12px;color:#56638A}
+.et{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:13.5px}.et th{font-size:11px;font-weight:600;color:#56638A;text-align:left;padding:0 8px}.et td{padding:3px 8px;background:#F4F7FD}.et td:first-child{border-radius:8px 0 0 8px}.et td:last-child{border-radius:0 8px 8px 0}
+.et .en{font-weight:700;width:150px}.et .jb{position:relative;width:150px}.et .jb i{position:absolute;left:0;top:4px;bottom:4px;background:#1F55E0;opacity:.25;border-radius:4px}.et .jb span{position:relative;font-weight:600}.et .sm{font-size:12px;color:#33406A}.et .au td,.et .moy td{background:#fff;color:#56638A}.et .moy td{border-top:1px solid #E3E8F3}
+.ut{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:13.5px}.ut td{padding:3px 8px;background:#F4F7FD}.ut td:first-child{border-radius:8px 0 0 8px}.ut td:last-child{border-radius:0 8px 8px 0}.ut .ul{font-weight:600;width:230px}.ut .ud{font-weight:700;text-align:right;width:46px}.ut .n{text-align:center}.ut th{font-size:11px;font-weight:600;color:#56638A;text-align:center;padding:0 8px}.ut th:first-child{text-align:left}
+.sps{display:grid;gap:8px}.sp{background:#F4F7FD;border-radius:10px;padding:8px 12px;border-left:5px solid #E3343F}.sp b{font-size:15px}.sp span{display:block;font-size:12.5px;color:#33406A}
+.ub{position:relative;height:20px;background:#fff;border-radius:5px;overflow:hidden}.ub i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.ub span{position:relative;font-size:12px;font-weight:700;padding-left:6px;line-height:20px}
+.lab{font-size:13px;font-weight:600;color:#56638A;letter-spacing:.2px}
+.page .ft{flex:none;height:46px;margin:0 34px;border-top:1px solid #E3E8F3;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#56638A}
+.ifs{display:grid;gap:10px}
+.if{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:#F4F7FD;border-radius:12px;padding:12px 16px;font-size:17px}
+.if .si{font:700 12px Poppins;background:#0D1B4C;color:#C6F432;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.if .vol{font-size:12px;color:#56638A;display:block;margin-top:2px}
+.clip{font:700 13px Poppins;background:#C6F432;color:#0D1B4C;border-radius:7px;padding:3px 9px;white-space:nowrap}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kp div{background:#F4F7FD;border-radius:12px;padding:12px 14px}
+.kp b{display:block;font-family:FFHand;font-weight:400;font-size:40px;line-height:1.05;color:#1F55E0}
+.kp span{font-size:13px;color:#56638A}
+.iso{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:8px 14px;align-items:center}
+.iso .nm{font-weight:600;font-size:16px}
+.iso .dots{display:flex;flex-wrap:wrap;gap:4px}
+.iso .dots i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#5E86EE,#1F55E0 60%);display:block}
+.iso .dots i.h{clip-path:inset(0 50% 0 0)}
+.iso .v{font-family:FFHand;font-size:30px;text-align:right}
+.iso .pm{grid-column:2/4;font-size:12px;color:#56638A;margin-top:-6px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chips span{background:#0D1B4C;color:#C6F432;font-weight:700;border-radius:999px;padding:8px 18px;font-size:17px}
+.chips span.e{background:#EEF1F8;color:#9AA6C4}
+svg text{font-family:Poppins}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pc{background:#F4F7FD;border-radius:14px;padding:14px;text-align:center}
+.pc .av{width:86px;height:86px;border-radius:50%;margin:0 auto 6px;background:#0D1B4C;color:#C6F432;display:grid;place-items:center;font-family:FFHand;font-size:40px}
+.pc .nm{font-weight:700;font-size:17px}
+.pc .rl{font-size:12px;color:#56638A}
+.pc .st{margin-top:8px;font-size:14px}.pc .st b{font-family:FFHand;font-weight:400;font-size:26px;color:#1F55E0}
+.cov{background:#0A1350 url(assets/fond.jpg) center/cover;color:#fff}
+.cov .ph{background:transparent}
+.cov .team{font-family:FFHand;font-size:96px;line-height:.95}
+.cov .base{color:#C9D3EE;font-size:15px}
+.cov .phr{background:#C6F432;color:#0D1B4C;border-radius:14px;padding:18px 22px;font-weight:700;font-size:24px;line-height:1.3}
+.cov .phr.empty{background:rgba(255,255,255,.1);color:#8C9BC9}
+.cov .keys{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cov .keys li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;background:rgba(255,255,255,.08);border-radius:14px;padding:14px 18px;font-weight:700;font-size:22px}
+.cov .keys li span.k{font-family:FFHand;color:#0D1B4C;background:#C6F432;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-size:28px}
+.cov .kp div{background:rgba(255,255,255,.08)}.cov .kp b{color:#C6F432}.cov .kp span{color:#C9D3EE}
+.cov .ft{border-color:#2C3C78;color:#C9D3EE}
+.cliptab{width:100%;border-collapse:collapse;font-size:16px}
+.cliptab td{padding:12px 8px;border-bottom:1px solid #E3E8F3;vertical-align:middle}
+.cliptab td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cliptab small{display:block;color:#56638A;font-size:12px}
+.note{font-size:12px;color:#56638A}
+
+/* ---- Application : accueil, analyses, questions à l'IA ---- */
+[hidden]{display:none!important}
+.home{max-width:1100px;margin:12px auto;padding:0 max(3vw,14px);display:grid;gap:10px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inp{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:15px}
+.btn.s{min-height:38px;font-size:13px;padding:0 12px}
+.btn.o{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:#E3343F;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.alist{display:grid;gap:8px}
+.acard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.acard h3{font-size:18px;margin-bottom:2px}
+@media (max-width:640px){.acard{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:12px;text-align:center;color:var(--mute);font-size:13px;margin-top:8px}
+.drop.on{border-color:var(--A);color:var(--ink);background:rgba(31,85,224,.08)}
+tr.off td{color:var(--mute)}
+button.x{min-width:34px;min-height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+td.ctl{white-space:nowrap}td.ctl input{width:20px;height:20px;vertical-align:middle;margin-right:6px}
+.emptyw{max-width:1100px;margin:20px auto;padding:0 max(3vw,14px);color:var(--mute);text-align:center}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;box-shadow:0 6px 20px rgba(13,27,76,.35)}
+.chat{position:fixed;right:0;top:0;bottom:0;width:min(440px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(13,27,76,.25);z-index:50;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.chd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}.chd b{margin-right:auto;font-size:17px}
+.chl{flex:1;overflow:auto;padding:12px 14px;display:grid;gap:10px;align-content:start}
+.qm{justify-self:end;background:var(--navy);color:#fff;border-radius:14px 14px 3px 14px;padding:8px 12px;max-width:88%;white-space:pre-wrap;font-size:14px}
+.am{background:var(--bg);border-radius:14px 14px 14px 3px;padding:10px 12px;white-space:pre-wrap;font-size:14px;line-height:1.45}
+.am .msgline{white-space:normal;margin-top:6px}
+.am .hrow{margin-top:8px}
+.am select{min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+.chf{border-top:1px solid var(--line);padding:10px 14px max(10px,env(safe-area-inset-bottom));display:grid;gap:8px}
+.chf textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit;font-size:15px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+dialog.dlg{border:0;border-radius:16px;padding:18px;max-width:min(520px,92vw);background:var(--card);color:var(--ink)}
+dialog.dlg::backdrop{background:rgba(6,13,40,.55)}
+button.pill{min-height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:inherit;font-size:13px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.pill::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--pc,#C6F432)}
+dialog.dlg h3{font-size:17px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+dialog.dlg textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font:inherit;font-size:12px}
+dialog.dlg label{display:grid;gap:4px;margin:10px 0;font-weight:600;font-size:14px}
+@media print{
+ @page{size:210mm 297mm;margin:0}
+ body{background:#fff}
+ .bar,.tool,.ed,.home,.chat,.fab,.emptyw,dialog{display:none!important}
+ .pages{display:block;padding:0;max-width:none}
+ .pw{height:auto!important;width:auto}
+ .page{position:relative;transform:none!important;box-shadow:none;page-break-after:always;break-after:page}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="brow">
+  <img class="lg" src="assets/logo-rapport.png" alt="Logo Rapport"><h1>Rapport adversaire</h1>
+  <button class="pill" id="syncPill" hidden></button>
+  <button class="btn g" id="homeBtn" hidden>Mes analyses</button>
+  <button class="btn g" id="setBtn">Réglages</button>
+</div></header>
+
+<section class="home" id="home">
+ <div class="box">
+  <div class="hrow"><h2 style="margin:0 auto 0 0">Mes analyses</h2>
+   <button class="btn" id="newBtn">Nouvelle analyse</button>
+   <label class="btn o" for="rapIn">Ouvrir un fichier .rapport</label><input id="rapIn" type="file" accept=".rapport,.json,application/json" multiple hidden>
+   <button class="btn o" id="demoBtn">Charger l’exemple</button></div>
+  <div class="hrow" style="margin-top:10px"><input class="inp" id="q" type="search" placeholder="Rechercher : équipe, match, titre, texte du rapport…" style="flex:1;min-width:220px" aria-label="Rechercher une analyse">
+   <select class="inp" id="sort" aria-label="Trier"><option value="upd">Modifiées récemment</option><option value="team">Par équipe</option><option value="title">Par titre</option></select></div>
+  <p class="msgline" id="storeMsg" style="margin-top:8px"></p>
+ </div>
+ <div class="alist" id="alist"></div>
+</section>
+
+<section id="work" hidden>
+<div class="tool">
+  <div class="box">
+   <div class="hrow"><input class="inp" id="aTitle" placeholder="Titre de l’analyse" aria-label="Titre de l’analyse" style="flex:1;min-width:200px;font-weight:700">
+    <select class="sel" id="teamSel" aria-label="Équipe étudiée"></select></div>
+   <div class="hrow" style="margin-top:10px">
+    <label class="btn" for="files">Ajouter des matchs</label><input id="files" type="file" multiple accept=".csv,.TaggingProject,.xml" hidden>
+    <button class="btn" id="aiBtn">Analyser avec l’IA</button>
+    <button class="btn o" id="pdfBtn">PDF</button>
+    <button class="btn o" id="expBtn">Exporter .rapport</button>
+    <button class="btn o" id="dupBtn">Dupliquer</button>
+    <button class="btn o" id="newBtn2">Nouvelle analyse</button>
+    <span class="msgline" id="saveMsg" style="margin-left:auto"></span></div>
+  </div>
+  <div class="box" id="dropZ"><h2>Matchs importés</h2><div style="overflow-x:auto"><table class="mt" id="mtab"></table></div>
+   <p class="drop" id="dropHint">Glissez ici un ou plusieurs CSV (Dartfish ou Taguage live), ou touchez « Ajouter des matchs ». On peut en ajouter à tout moment ; un match déjà présent est remplacé.</p>
+   <p class="msgline" id="srcmsg"></p></div>
+  <details class="box" id="aiBox" hidden><summary>Analyse IA</summary><div id="aiBody"></div></details>
+  <details class="box" id="pan"><summary>Contrôle du panneau et des colonnes</summary><div id="panbody" class="chk"></div></details>
+</div>
+<main class="pages" id="pages"></main>
+<button class="btn fab" id="chatFab" hidden>Questions à l’IA</button>
+<aside class="chat" id="chat" hidden aria-label="Questions à l’IA">
+ <div class="chd"><b>Questions à l’IA</b><button class="x" id="chatX" aria-label="Fermer">×</button></div>
+ <div class="chl" id="chatL"></div>
+ <form class="chf" id="chatF">
+  <textarea id="chatQ" rows="3" placeholder="Ex. : que jouent-ils face à une défense étagée ?" aria-label="Votre question"></textarea>
+  <div class="hrow"><button class="btn s" type="submit" id="chatGo">Envoyer</button><button class="btn s o" type="button" id="chatClr">Effacer l’échange</button></div>
+  <p class="msgline">Envoyé à l’IA : le dossier chiffré (numéros de maillot, ni noms ni vidéo), le texte du rapport et votre question. Les noms de joueurs écrits ici sont remplacés par leur numéro avant l’envoi.</p>
+ </form>
+</aside>
+</section>
+
+<dialog class="dlg" id="setDlg"><form method="dialog">
+ <h2>Réglages</h2>
+ <p class="msgline" id="setCtx"></p>
+ <label>Votre nom (affiché sur vos modifications)<input class="inp" id="whoIn" autocomplete="name" placeholder="Ex. : Vincent"></label>
+ <label>Clé API Anthropic<input class="inp" id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+ <p class="msgline">La clé reste sur cet appareil (stockage du navigateur). Elle sert à « Analyser avec l’IA » et aux « Questions à l’IA ». Modèle : Claude Opus 5.5.</p>
+ <p class="msgline" id="keyMsg"></p>
+ <div class="hrow" style="margin-top:10px"><button class="btn" value="save">Enregistrer</button><button class="btn o" value="del">Effacer la clé</button><button class="btn o" value="close">Fermer</button></div>
+ <h3>Synchronisation avec le staff</h3>
+ <p class="msgline">Les analyses se retrouvent sur tous les appareils connectés (le vôtre, celui de l’adjoint). Hors ligne, tout reste utilisable : les changements partent au retour du réseau. Tout est chiffré sur l’appareil avec la phrase de l’équipe avant l’envoi.</p>
+ <label>Configuration Firebase (à coller une fois)<textarea id="cfgIn" rows="3" spellcheck="false" placeholder='const firebaseConfig = { apiKey: "…", authDomain: "…", projectId: "…", … };'></textarea></label>
+ <label>E-mail<input class="inp" id="emIn" type="email" autocomplete="username"></label>
+ <label>Mot de passe<input class="inp" id="pwIn" type="password" autocomplete="current-password"></label>
+ <label>Phrase de l’équipe (la même sur tous les appareils)<input class="inp" id="phIn" type="password" autocomplete="off" placeholder="Ex. : une phrase de 4 ou 5 mots"></label>
+ <p class="msgline" id="syncMsg"></p>
+ <div class="hrow"><button class="btn" value="sync">Se connecter</button><button class="btn o" value="unsync">Se déconnecter</button></div>
+ <p class="msgline" id="verMsg" style="margin-top:10px"></p>
+</form></dialog>
+
+<script>
+/* Textes d'exemple de l'analyste, chargés seulement avec les données simulées */
+window.DEMO=null;
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+/* ---------- 1. Lecture des fichiers ---------- */
+function parseCSV(txt){txt=txt.replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<txt.length;i++){const c=txt[i];
+  if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}
+ const h=(rows.shift()||[]).map(x=>x.trim());return{head:h,rows:rows.filter(r=>r.length>2).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))}}
+const split=v=>(v||'').split(';').map(x=>x.trim()).filter(Boolean);
+/* correspondance des libellés : panneau FrA 2027, panneau FrA match, Taguage live */
+const NORM={phase:{'a rap':'ar','ar':'ar','ca':'ca','placé':'placé','pty':'pty','rb of':'rb','rb off':'rb','tm':'tm','sup':'sup','inf':'inf','autre':'autre'},
+ res:{'but':'but','arrêt':'arrêt','tir':'tir','pb':'pb','f déf':'fdef','garde':'garde','av att':'7m','av obt':'7m','av of':'7m','av déf':'','7m':'7m','+':'+','arrêt+':'arrêt;+','tir+':'tir;+'},
+ def:{'alignée':'alignée','aligné':'alignée','étagée':'étagée','étagé':'étagée','stricte':'stricte','ad':'ad','1.5':'étagée','3.3':'étagée'},
+ zone:{'kf':'fly','fly':'fly','alG':'alG','alD':'alD','9G':'9G','9C':'9C','9D':'9D','6G':'6G','6C':'6C','6D':'6D','exG':'alG','exD':'alD','vide':'vide'}};
+const ENCL={'indiv':'Indiv','7':'Jeu à 7','4':'Jeu à 4 arr.','péri':'Péri','peri':'Péri','open':'Open','isl':'Isl','eDC':'eDC','eAL':'eAL','eAR':'eAR','relat':'Relat','JF':'Jeu franc','pvs':'PVS'};
+const encName=v=>ENCL[v]||v.charAt(0).toUpperCase()+v.slice(1);
+const mmss=t=>{t=Math.max(0,Math.round(t));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const toSec=v=>{const m=/^(\d+):(\d\d)/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
+let PANEL=null;
+function readPanel(xml){const doc=new DOMParser().parseFromString(xml,'text/xml');const cats={};
+ const walk=(e,grp)=>{const cn=[...e.children].find(c=>c.tagName==='Category.Name');const name=cn&&cn.textContent.trim()||null;
+  if(['ValueButton','ContinuousValueButton','ContinuousEventButton','EventButton','Field','PlayerGroupBox'].includes(e.tagName)){const n=name||grp;
+   const cv=[...e.children].find(c=>c.tagName==='Category.Value');const lb=[...e.children].find(c=>c.tagName==='Label');
+   let v=cv&&cv.textContent.trim()||(lb?lb.textContent.trim():'');if(e.tagName==='PlayerGroupBox')v='joueurs';if(e.tagName==='Field'){v='zones';const z=e.querySelector('Zones');if(z)v=[...new Set(z.textContent.split('\n').map(l=>l.split(',')[1]).filter(x=>x&&isNaN(+x)))].join(', ')}
+   if(/TeamSelector/.test(v))v='équipe';if(/GameTime/.test(v))v='chrono de match';if(/Keywords/.test(v))v='joueur';
+   if(n){cats[n]=cats[n]||new Set();cats[n].add(v)}}
+  const g=e.tagName==='GroupBox'&&name?name:grp;[...e.children].forEach(c=>walk(c,g))};
+ walk(doc.documentElement,null);return Object.fromEntries(Object.entries(cats).map(([k,v])=>[k,[...v]]))}
+
+/* ---------- 2. Modèle : séquences, possessions ---------- */
+let MATCHES=[],TEAM=null;
+/* match contre nous (décision Vincent 24/12) : traité à part, hors des pages 1 à 6 */
+const US='FRA';let ALLM=[],VSUS=[];
+const isVs=m=>TEAM!==US&&m.teams.includes(US);
+const mDate=m=>{const x=/^(\d{2})(\d{2})(\d{2})\b/.exec(m.id);return x?new Date(2000+ +x[1],+x[2]-1,+x[3]):null};
+function splitVs(){VSUS=ALLM.filter(isVs);MATCHES=ALLM.filter(m=>!isVs(m));if(!MATCHES.length){MATCHES=ALLM;VSUS=[]}}
+const withM=(L,f)=>{const sv=MATCHES;MATCHES=L;try{return f()}finally{MATCHES=sv}};
+function buildMatch(name,csv){const R=csv.rows;const vid=(R.find(r=>r['vidéo'])||{})['vidéo']||name.replace(/\.csv$/,'');
+ const seqs=[];
+ R.forEach(r=>{if(r.secteur==null&&r.Secteur!=null)r.secteur=r.Secteur;const ph=split(r.phase).map(x=>NORM.phase[x]||x);const pos=r.pos;if(!pos)return;if(ph.includes('tm'))return;
+  const resv=split(r['résultat']).flatMap(x=>(NORM.res[x]??x).split(';')).filter(Boolean);
+  /* 7 m obtenu prioritaire : « av of » seul (Taguage live depuis le 10/12), ou ancienne forme « f déf;av of » / « arrêt;av of ». « av déf » ignoré : un 2' ne change plus le résultat. */
+  const main=['7m','but','arrêt','tir','pb','fdef','garde'].find(x=>resv.includes(x))||'';
+  const imp=split(r.impact);
+  /* Taguage live 1.8+ : enclenchements dans « encl / encl 2 », zones défensives attaquées dans « attaque / attaque 2 » (« attaqué / attaqué 2 » dans les exports 1.7 à 1.10). Dartfish : « attaque / attaque 2 » = enclenchements. */
+  const hasE='encl' in r;const att=split(hasE?r['encl']:r['attaque']),att2=split(hasE?r['encl 2']:r['attaque 2']);
+  /* « att / att 2 » : panneau analyste et Taguage live (déc. 2026) ; anciens noms gardés pour les exports déjà faits */
+  const cible=split(r['att']??r['attaqué']??(hasE?r['attaque']:'')).concat(split(r['att 2']??r['attaqué 2']??(hasE?r['attaque 2']:'')));const encv=(att2.length?att2:att);
+  const t=toSec(r.chrono);
+  /* rapport numérique : phase sup / inf, sinon colonne exclusion (« 2' UKR » posé sur les séquences jouées pendant l'exclusion) */
+  const ex=split(r.exclusion);const exOpp=ex.some(x=>r.opp&&x.endsWith(' '+r.opp)),exOwn=ex.some(x=>x.endsWith(' '+pos));
+  seqs.push({m:vid,team:pos,opp:r.opp||'',per:+r['période']||null,t,ms:+r.Position||0,dur:+r['Durée:']||10000,ph,
+   ge:ph.includes('ca')||ph.includes('ar'),ca:ph.includes('ca'),pty:ph.includes('pty'),rb:ph.includes('rb'),sup:ph.includes('sup')||(exOpp&&!exOwn),inf:ph.includes('inf')||(exOwn&&!exOpp),
+   a7:encv.includes('7')||att.includes('7'),enc:encv.length?encName(encv[0]):'',comb:encv.slice(1).map(encName).join(' + ')/* 1er mot-clé = enclenchement, les suivants = combinés (décision Vincent 23/12) */,res:main,imm:resv.includes('+')&&main!=='but'/* le panneau Dartfish écrit aussi « + » sur les buts : seul un immanquable manqué compte */,
+   zone:NORM.zone[r.secteur]||'',vide:r.secteur==='vide',cible,mec:[...new Set(split(r.expl).concat(split(r['expl 2'])))],get rech(){return[...new Set(this.mec.concat(this.cible))]},impact:imp.find(x=>x!=='revoir')||'',revoir:imp.includes('revoir'),
+   court:split(r['Joueurs sur le terrain']),crea:split(r['créateurs']||r['impactants']||r['impliqués']),pert:split(r.perturbateurs),tireur:r.tireur||'',gk:split(r.gardien)[0]||'',
+   def:split(r['défense']).map(x=>NORM.def[x]||x).find(x=>x!=='ad')||'',ad:split(r['défense']).includes('ad'),score:r.score||''})});
+ seqs.sort((a,b)=>a.ms-b.ms);
+ /* chrono manquant (export Dartfish) : temps de jeu déduit des repères début / fin de chaque mi-temps, ramenés à 30 min */
+ const B={};R.forEach(r=>{const m=/^(début|fin)\s*\((\d+)\)/i.exec(r.Nom||'');if(m){B[m[2]]=B[m[2]]||{};B[m[2]][m[1].toLowerCase()==='début'?'d':'f']=+r.Position}});
+ seqs.forEach(s=>{if(s.t!==null)return;const b=B[s.per];if(b&&b.d!=null&&b.f>b.d)s.t=(s.per-1)*1800+Math.min(1800,Math.max(0,(s.ms-b.d)/(b.f-b.d)*1800));else s.t=s.ms/1000});
+ /* contrôle : créateur de l'équipe qui défend, perturbateur de l'équipe qui attaque (effectif déduit des tireurs et des gardiens) */
+ const roster={};seqs.forEach(s=>{if(s.tireur&&!s.vide)roster[s.tireur]=s.team;if(s.gk&&s.opp)roster[s.gk]=s.opp});
+ const vt=s=>{const t=Math.floor(s.ms/1000);return Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};const where=s=>'vidéo '+vt(s)+' (jeu '+mmss(s.t)+', score '+(s.score||'?')+')';
+ const anom=[];seqs.forEach(s=>{s.crea.forEach(p=>{if(roster[p]&&roster[p]!==s.team)anom.push(where(s)+' · '+s.team+' en attaque : créateur '+p+' ('+roster[p]+')')});
+  s.pert.forEach(p=>{if(roster[p]&&roster[p]===s.team)anom.push(where(s)+' · '+s.team+' en attaque : perturbateur '+p+' ('+roster[p]+')')})});
+ /* ces joueurs mal rangés ne sont pas comptés */
+ seqs.forEach(s=>{s.crea=s.crea.filter(p=>!roster[p]||roster[p]===s.team);s.pert=s.pert.filter(p=>!roster[p]||roster[p]!==s.team)});
+ /* possessions, secteurs, score courant */
+ let pid=0,prev=null,cur=null;const sc={};
+ seqs.forEach(s=>{if(!prev||s.team!==prev.team){pid++;cur={id:s.m+'#'+pid,start:s,team:s.team,seqs:[]}}s.poss=cur;cur.seqs.push(s);
+  /* secteur selon la phase de la séquence elle-même (un « a rap » suivi d'un placé dans la même possession donne un placé) ; le rebond offensif garde le secteur de la séquence d'avant */
+  s.sect=s.pty?'7 m':(s.rb&&prev&&prev.poss===cur&&!prev.pty)?prev.sect:s.ge?'Grand espace':s.a7?'7 c 6':s.sup?'Sup.':s.inf?'Inf.':'Placé';
+  s.sc=Object.assign({},sc);if(s.res==='but')sc[s.team]=(sc[s.team]||0)+1;prev=s});
+ const teams=[...new Set(seqs.map(s=>s.team))];
+ const last=[...R].reverse().find(r=>/^\d+:\d+$/.test(r.score||''));
+ return{id:vid,file:name,seqs,teams,final:sc,lastScore:last?last.score:'',cols:csv.head,anom,src:csv.head.includes('tps possession')?'Taguage live':csv.head.includes('encl')?'panneau analyste':'panneau collaborateur'}}
+function possessions(m){const P=[];let cur=null;m.seqs.forEach(s=>{if(s.poss!==cur){cur=s.poss;P.push(cur)}});return P}
+
+/* ---------- 3. Calculs ---------- */
+const shot=s=>['but','arrêt','tir'].includes(s.res);
+const adv=s=>s.impact===s.team||s.res==='7m';
+const conv=s=>s.res==='but'||s.res==='7m';
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const f1=v=>(Math.round(v*10)/10).toString().replace('.',',');
+const ofT=(L,t)=>L.filter(s=>s.team===t);
+const ALL=()=>MATCHES.flatMap(m=>m.seqs);
+const oppOf=m=>m.teams.find(t=>t!==TEAM)||'?';
+const placed=s=>!s.pty&&s.sect!=='Grand espace'&&s.ph.some(x=>['placé','rb','sup','inf','autre'].includes(x));
+const LANE={vide:'axe',alG:'gauche','9G':'gauche','6G':'gauche',alD:'droite','9D':'droite','6D':'droite','6C':'axe','9C':'axe',fly:'axe'};
+const ROLE_OF_Z={alG:'AG',alD:'AD','9G':'ARG','9C':'DC','9D':'ARD','6G':'PIV','6C':'PIV','6D':'PIV',fly:'AG'};
+const GRP={alG:'ailes',alD:'ailes','6G':'6 m','6C':'6 m','6D':'6 m','9G':'9 m','9C':'9 m','9D':'9 m',fly:'ailes'};
+
+/* ---------- 4. Tendances « Si… alors… » ---------- */
+function tendencies(){const out=[];const S=ALL();const T=TEAM;const nM=s=>new Set(s.map(x=>x.m)).size;
+ const minM=Math.min(2,MATCHES.length);const push=(page,si,txt,k,n,seqs,score)=>{if(n<5||nM(seqs)<minM)return;out.push({id:page+':'+si+':'+txt.replace(/<[^>]+>/g,''),page,si,txt,k,n,seqs,ms:nM(seqs),score:score??(k/n)*Math.sqrt(n)})};
+ const AP=ofT(S,T).filter(placed);
+ /* page 2 */
+ /* enclenchement choisi selon la défense : part contre cette défense, comparée à sa part contre les autres (hors jeu à 7, qui dépend du score) */
+ ['alignée','étagée','stricte'].forEach(d=>{const L=AP.filter(s=>s.def===d&&s.enc&&!s.a7),O=AP.filter(s=>s.def&&s.def!==d&&s.enc&&!s.a7);if(L.length<8)return;const c={};L.forEach(s=>c[s.enc]=(c[s.enc]||0)+1);
+  const best=Object.entries(c).map(([e,k])=>{const sh=k/L.length,so=(O.filter(s=>s.enc===e).length+.5)/(O.length+1);return{e,k,sh,lift:sh/so}}).filter(x=>x.k>=5&&x.sh>=.2&&x.lift>=1.6).sort((a,b)=>b.lift-a.lift)[0];
+  if(best)push(2,'SI',`défense ${d} adverse → <b>${esc(best.e)}</b> (${pct(best.k,L.length)} % contre ${Math.round(best.sh/best.lift*100)} % ailleurs)`,best.k,L.length,L.filter(s=>s.enc===best.e),best.sh*Math.sqrt(L.length)+.4)});
+ const encs=[...new Set(AP.map(s=>s.enc||'Indiv'))];
+ encs.forEach(e=>{const L=AP.filter(s=>(s.enc||'Indiv')===e);const a=L.filter(adv);if(L.length>=6&&a.length/L.length>=.55)push(2,'SI',`<b>${esc(e)}</b> → avantage créé`,a.length,L.length,a)});
+ /* combinés : enclenchement + mots-clés suivants associés entre eux */
+ [...new Set(AP.filter(s=>s.comb).map(s=>s.enc+'|'+s.comb))].forEach(k=>{const [e,c]=k.split('|');const L=AP.filter(s=>s.enc===e&&s.comb===c),a=L.filter(adv);if(L.length>=3&&a.length/L.length>=.5)push(2,'SI',`<b>${esc(e)}</b> combiné <b>${esc(c)}</b> → avantage créé`,a.length,L.length,a)});
+ {const C=AP.filter(s=>s.enc&&s.comb);const c={};C.forEach(s=>c[s.comb]=(c[s.comb]||0)+1);const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(e&&e[1]>=4){const L=C.filter(s=>s.comb===e[0]);push(2,'QUOI',`combiné le plus joué : <b>${esc(e[0])}</b>, ${pct(L.filter(adv).length,L.length)} % d’avantage créé`,L.length,AP.filter(s=>s.enc).length,L)}}
+ /* mécanisme (expl, panneau collaborateur) ou zone visée (att, panneau analyste et Taguage live) qui crée l'avantage */
+ [['rech','recherche']].forEach(([f,lab])=>{[...new Set(AP.flatMap(s=>s[f]||[]))].forEach(v=>{const L=AP.filter(s=>(s[f]||[]).includes(v)),a=L.filter(adv);if(L.length>=6&&a.length/L.length>=.55)push(2,'SI',`${lab} <b>${esc(/^(i\d|\d\d)$/.test(v)?v:encName(v))}</b> → avantage créé`,a.length,L.length,a)})});
+ {const L=ofT(S,T).filter(s=>!s.pty&&s.t>=3000&&(s.sc[T]||0)<(s.sc[oppTeam(s)]||0));const a=L.filter(s=>s.a7);if(a.length>=3)push(2,'SI',`menés, 10 dernières min → <b>jeu à 7</b>`,a.length,L.length,a,a.length/L.length*Math.sqrt(L.length)+.4)}
+ /* page 3 : grand espace */
+ {const P=MATCHES.flatMap(possessions);let n=0,k=0;const seqs=[];
+  MATCHES.forEach(m=>{const PP=possessions(m);for(let i=1;i<PP.length;i++){const p=PP[i],q=PP[i-1];if(p.team!==T)continue;const lr=q.seqs[q.seqs.length-1].res;if(lr==='arrêt'||lr==='pb'){n++;if(p.start.ge){k++;seqs.push(p.start)}}}});
+  push(3,'SI',`ballon gagné (arrêt, interception) → <b>montée en grand espace</b>`,k,n,seqs,k/Math.max(1,n)*Math.sqrt(n)+.3)}
+ {const G=ofT(S,T).filter(s=>s.sect==='Grand espace'&&!s.ca&&shot(s)&&s.zone);const c={};G.forEach(s=>{const l=LANE[s.zone];c[l]=(c[l]||0)+1});const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  if(e){const L=G.filter(s=>LANE[s.zone]===e[0]);const b=L.filter(s=>s.res==='but').length;push(3,'OÙ',`attaque rapide → <b>tir côté ${e[0]}</b>, ${b} buts`,L.length,G.length,L)}}
+ {let n=0,k=0;const seqs=[];MATCHES.forEach(m=>{const PP=possessions(m);for(let i=1;i<PP.length;i++){const p=PP[i],q=PP[i-1];if(p.team!==T)continue;if(q.seqs[q.seqs.length-1].res==='but'){n++;if(p.start.ge&&!p.start.ca){k++;seqs.push(p.start)}}}});
+  if(k/Math.max(1,n)>=.12)push(3,'SI',`but encaissé → <b>engagement rapide</b>`,k,n,seqs)}
+ /* page 4 : défense */
+ const OP=S.filter(s=>s.team!==T&&placed(s));
+ [...new Set(OP.map(s=>s.enc||'Indiv'))].forEach(e=>{const L=OP.filter(s=>(s.enc||'Indiv')===e);const a=L.filter(adv);if(L.length>=5&&a.length/L.length>=.5)push(4,'PLIE',`<b>${esc(e)}</b> adverse → avantage contre eux`,a.length,L.length,a)});
+ {const Z={};S.filter(s=>s.team!==T&&shot(s)&&s.zone&&!s.vide&&!s.pty).forEach(s=>{(Z[s.zone]=Z[s.zone]||[]).push(s)});Object.entries(Z).forEach(([z,L])=>{const b=L.filter(s=>s.res==='but');if(L.length>=6&&b.length/L.length>=.68)push(4,'PLIE',`tirs en <b>${z}</b> : ils encaissent`,b.length,L.length,b)})}
+ {const G={};S.filter(s=>s.team!==T&&s.gk&&(s.res==='but'||s.res==='arrêt')).forEach(s=>{const g=s.pty?'7 m':GRP[s.zone];if(!g)return;const k=s.gk+'|'+g;(G[k]=G[k]||[]).push(s)});
+  Object.entries(G).forEach(([k,L])=>{const[gk,g]=k.split('|');const sv=L.filter(s=>s.res==='arrêt');if(L.length>=6&&sv.length/L.length<=.2)push(4,'GB',`<b>${esc(gk)}</b> sur les tirs ${g === '7 m' ? 'de 7 m' : 'des ' + g} : arrêts`,sv.length,L.length,L.filter(s=>s.res==='but'),(1-sv.length/L.length)*Math.sqrt(L.length))})}
+ /* page 5 : joueurs */
+ {const A=ofT(S,T).filter(s=>adv(s)&&s.crea.length&&!s.pty);const c={};A.forEach(s=>s.crea.forEach(p=>c[p]=(c[p]||0)+1));const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  if(e)push(5,'CLÉ',`<b>${esc(e[0])}</b> crée l'avantage`,e[1],A.length,A.filter(s=>s.crea.includes(e[0])),e[1]/A.length*Math.sqrt(A.length)+.5)}
+ {const D=S.filter(s=>s.team!==T&&s.impact===T&&s.pert.length);const c={};D.forEach(s=>s.pert.forEach(p=>c[p]=(c[p]||0)+1));const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  if(e)push(5,'CLÉ',`<b>${esc(e[0])}</b> perturbe nos attaques`,e[1],D.length,D.filter(s=>s.pert.includes(e[0])))}
+ /* page 6 : séries */
+ {const se=series(T);const k=se.filter(x=>x.won).length;if(k/Math.max(1,se.length)>=.5)push(6,'SÉRIE',`leurs séries de 3 buts ou plus partent d'un <b>ballon gagné</b>`,k,se.length,se.filter(x=>x.won).map(x=>x.first),k/Math.max(1,se.length)*Math.sqrt(se.length)+.6)}
+ {const se=seriesAgainst(T);const k=se.filter(x=>x.won).length;if(k/Math.max(1,se.length)>=.5)push(6,'SÉRIE',`les séries contre eux partent de <b>leurs pertes de balle</b>`,k,se.length,se.filter(x=>x.won).map(x=>x.first))}
+ return out.sort((a,b)=>a.page-b.page||b.score-a.score)}
+const oppTeam=s=>s.team===TEAM?s.opp:TEAM;
+function seriesFor(T,forTeam){const res=[];MATCHES.forEach(m=>{const PP=possessions(m);const goals=[];PP.forEach((p,i)=>p.seqs.forEach(s=>{if(s.res==='but')goals.push({s,p,i})}));
+  let run=[];const flush=()=>{if(run.length>=3&&run[0].s.team===forTeam){const f=run[0];const q=PP[f.i-1];const lr=q?q.seqs[q.seqs.length-1].res:'';res.push({m:m.id,n:run.length,first:f.s,won:lr==='arrêt'||lr==='pb',from:f.s.t,to:run[run.length-1].s.t})}run=[]};
+  goals.forEach(g=>{if(run.length&&run[0].s.team!==g.s.team)flush();run.push(g)});flush()});return res}
+const series=T=>seriesFor(T,T);
+const seriesAgainst=T=>{const res=[];MATCHES.forEach(m=>{const o=oppOf(m);const save=MATCHES;});return MATCHES.flatMap(m=>seriesFor(T,oppOf(m)).filter(x=>x.m===m.id))};
+
+/* ---------- 5. État de l'analyste ---------- */
+let ST={phrase:'',words:['','',''],keys:[{t:'',c:''},{t:'',c:''},{t:'',c:''}],msg:{},sel:{}};
+const KEY='rapport-etat-v1';
+function saveST(){if(CUR){stamp(CUR,TEAM,CUR.st[TEAM]||{},ST);CUR.st[TEAM]=JSON.parse(JSON.stringify(ST));scheduleSave()}}
+function loadST(){const s=CUR&&CUR.st&&CUR.st[TEAM];if(s){ST=Object.assign(BLANK(),JSON.parse(JSON.stringify(s)));return true}return false}
+let TEND=[];
+function selected(page){const ids=ST.sel[page];let L=TEND.filter(t=>t.page===page);if(!ids)return L.slice(0,2);return L.filter(t=>ids.includes(t.id))}
+function clips(){const out=[];[2,3,4,5,6].forEach(p=>selected(p).forEach(t=>out.push(t)));
+ /* séquences choisies par l'IA (8 au plus par montage), sinon toutes celles de la tendance */
+ return out.map((t,i)=>Object.assign({code:'C'+(i+1)},t,ST.clip&&ST.clip[t.id]?{seqs:t.seqs.filter(s=>ST.clip[t.id].includes(s.m+'@'+s.ms))}:{}))}
+
+/* ---------- 6. Pages ---------- */
+const LOGO='assets/logo-rapport.png';
+const head=(title,n)=>`<div class="ph"><img src="${LOGO}" alt=""><h2${title.length>25?' style="font-size:27px;white-space:normal;line-height:1.1"':''}>${title}</h2><div class="pn"><b>${n}</b>${esc(TEAM)} · ${MATCHES.length} match${MATCHES.length>1?'s':''}</div></div>`;
+const foot=(txt)=>`<div class="ft"><span>${txt}</span><span>FFHB · cellule vidéo · Rapport</span></div>`;
+const msgBox=p=>{const t=(ST.msg[p]||'').trim();return `<div class="msg${t?'':' empty'}">${t?esc(t):'Message de la page, écrit par l’analyste'}</div>`};
+function ifList(p){const C=clips();const L=selected(p);if(!L.length)return '';return `<div class="ifs">${L.map(t=>{const c=C.find(x=>x.id===t.id);return `<div class="if"><span class="si">${t.si}</span><span>${ST.cst&&ST.cst[t.id]?esc(ST.cst[t.id])+'<span class="vol">'+t.txt+' · ':t.txt+'<span class="vol">'}${t.k} fois sur ${t.n} · ${t.ms} match${t.ms>1?'s':''}</span></span><span class="clip">${c?c.code:''}</span></div>`}).join('')}</div>`}
+const n=()=>MATCHES.length||1;
+
+function page0(){const S=ofT(ALL(),TEAM);const goals=S.filter(s=>s.res==='but').length;const ge=S.filter(s=>s.res==='but'&&s.sect==='Grand espace').length;
+ const P=MATCHES.flatMap(possessions).filter(p=>p.team===TEAM);const ok=P.filter(p=>p.seqs.some(conv)).length;const C=clips();
+ const phr=(ST.phrase||'').trim();
+ return `<div class="page cov">${head('Rapport adversaire','0')}<div class="pb">
+ <div class="team">${esc(TEAM)}</div>
+ <div class="base">${MATCHES.map(m=>`${esc(oppOf(m))} ${m.final[TEAM]||0}-${m.final[oppOf(m)]||0}`).join(' · ')} · ${S.length} séquences d'attaque</div>
+ <div class="phr${phr?'':' empty'}">${phr?'« '+esc(phr)+' »':'Phrase clé de l’analyste'}</div>
+ <div class="lab" style="color:#C6F432">LES 3 CLÉS DU MATCH</div>
+ <ul class="keys">${ST.keys.map((k,i)=>`<li><span class="k">${i+1}</span><span>${k.t?esc(k.t):'<span style="color:#8C9BC9">Clé '+(i+1)+'</span>'}</span>${k.c&&C.find(c=>c.id===k.c)?`<span class="clip">${C.find(c=>c.id===k.c).code}</span>`:''}</li>`).join('')}</ul>
+ <div class="kp"><div><b>${f1(goals/n())}</b><span>buts par match</span></div><div><b>${pct(ge,goals)} %</b><span>des buts en grand espace</span></div><div><b>${pct(ok,P.length)} %</b><span>possessions réussies (but ou 7 m)</span></div></div>
+ </div>${foot('Données : '+MATCHES.length+' matchs tagués · clips '+(C.length?'C1–C'+C.length:'–'))}</div>`}
+
+function page1(){const S=ofT(ALL(),TEAM);const SEC=['Placé','Grand espace','7 m','Sup.','7 c 6','Inf.'];
+ const rows=SEC.map(k=>{const per=MATCHES.map(m=>m.seqs.filter(s=>s.team===TEAM&&s.res==='but'&&s.sect===k).length);const avg=per.reduce((a,b)=>a+b,0)/n();return{k,avg,per}}).filter(r=>r.avg>0);
+ const P=MATCHES.flatMap(possessions).filter(p=>p.team===TEAM);const sh=S.filter(s=>shot(s)),g=sh.filter(s=>s.res==='but');
+ const words=ST.words.map(w=>w.trim());
+ return `<div class="page">${head('Qui sont-ils ?','1')}<div class="pb">${msgBox(1)}
+ <div class="lab">BUTS PAR MATCH, SELON LE SECTEUR · 1 ballon = 1 but</div>
+ <div class="iso">${rows.map(r=>`<span class="nm">${r.k}</span><span class="dots">${Array.from({length:Math.ceil(r.avg)},(_,i)=>`<i class="${i+1>r.avg+.25?'h':''}"></i>`).join('')}</span><span class="v">${f1(r.avg)}</span><span class="pm">match par match : ${r.per.map((v,i)=>esc(oppOf(MATCHES[i]))+' '+v).join(' · ')}</span>`).join('')}</div>
+ <div class="kp"><div><b>${f1(P.length/n())}</b><span>possessions par match</span></div><div><b>${pct(g.length,sh.length)} %</b><span>efficacité au tir (${g.length}/${sh.length})</span></div><div><b>${f1(S.filter(s=>s.imm).length/n())}</b><span>immanquables par match</span></div></div>
+ <div class="lab">IDENTITÉ EN 3 MOTS</div><div class="chips">${words.map((w,i)=>w?`<span>${esc(w)}</span>`:`<span class="e">mot ${i+1}</span>`).join('')}</div>
+ ${ifList(1)}</div>${foot(S.length+' séquences d’attaque · '+MATCHES.length+' matchs')}</div>`}
+
+function chain(P){/* étape du milieu « recherche » : ce que l'attaque vise après le starter = mécanisme (expl, panneau collaborateur) et zone visée (att, panneau analyste et Taguage live) fusionnés ; affichée si au moins un quart des séquences la renseigne */
+ const MID=P.filter(s=>s.rech.length).length>=P.length*.25?[s=>s.rech.length?s.rech.map(x=>/^(i\d|\d\d)$/.test(x)?x:encName(x)).join(' + '):'Sans recherche']:[];
+ const cols=[s=>s.enc||'Indiv',...MID,s=>adv(s)?'Avantage créé':s.impact&&s.impact!==s.team?'Contraint':'Pas d’impact',s=>conv(s)?'But ou 7 m':shot(s)?'Tir manqué':s.res==='pb'?'Perte de balle':'Faute déf. / autre'];
+ const ord=[null,...MID.map(()=>null),['Avantage créé','Pas d’impact','Contraint'],['But ou 7 m','Tir manqué','Faute déf. / autre','Perte de balle']];
+ const nodes=cols.map((f,ci)=>{const o={};P.forEach(s=>{const k=f(s);o[k]=(o[k]||0)+1});let e=Object.entries(o);if(!ord[ci]){e.sort((a,b)=>b[1]-a[1]);{const TOP=ci===0?8:5;if(e.length>TOP+1){const r=e.slice(TOP).reduce((a,b)=>a+b[1],0);e=e.slice(0,TOP).concat([['Autres',r]])}}}else e.sort((a,b)=>ord[ci].indexOf(a[0])-ord[ci].indexOf(b[0]));return e});
+ const key=(ci,s)=>{const k=cols[ci](s);return nodes[ci].some(x=>x[0]===k)?k:'Autres'};
+ const W=726,H=460,X=MID.length?[0,185,370,550]:[0,270,520],w=14,N=P.length||1;const pos=nodes.map(col=>{const gap=10,k=(H-30-gap*(col.length-1))/N;let y=24;return col.map(([nm,v])=>{const h=Math.max(3,v*k),o={nm,v,y,h,o:y,i:y,k};y+=h+gap;return o})});
+ const COL={'Avantage créé':'#9DCB16','Contraint':'#E3343F','Pas d’impact':'#9AA6C4','But ou 7 m':'#9DCB16','Tir manqué':'#9AA6C4','Perte de balle':'#E3343F','Faute déf. / autre':'#F29A1B'};
+ let s='';['ENCLENCHEMENT',...(MID.length?['RECHERCHE']:[]),'IMPACT','ISSUE'].forEach((t,i)=>s+=`<text x="${X[i]}" y="12" font-size="12" font-weight="600" fill="#56638A">${t}</text>`);
+ for(let ci=0;ci<cols.length-1;ci++){const L={};P.forEach(q=>{const a=key(ci,q),b=key(ci+1,q),id=a+'|'+b;L[id]=L[id]||{a,b,v:0};L[id].v++});
+  Object.values(L).sort((p,q)=>pos[ci].findIndex(x=>x.nm===p.a)-pos[ci].findIndex(x=>x.nm===q.a)||pos[ci+1].findIndex(x=>x.nm===p.b)-pos[ci+1].findIndex(x=>x.nm===q.b)).forEach(l=>{const A=pos[ci].find(x=>x.nm===l.a),B=pos[ci+1].find(x=>x.nm===l.b),h=l.v*A.k;
+   const x1=X[ci]+w,x2=X[ci+1],y1=A.o+h/2,y2=B.i+h/2;A.o+=h;B.i+=h;s+=`<path d="M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}" stroke="${COL[l.b]||'#8FA8EE'}" stroke-width="${Math.max(1,h)}" fill="none" opacity=".42"/>`})}
+ pos.forEach((col,ci)=>col.forEach(o=>{s+=`<rect x="${X[ci]}" y="${o.y}" width="${w}" height="${o.h}" rx="3" fill="${COL[o.nm]||'#1F55E0'}"/>`;if(o.h>=12)s+=`<text x="${X[ci]+w+6}" y="${o.y+o.h/2+5}" font-size="${o.h>24?14:12}" fill="#0D1B4C"><tspan font-weight="700">${esc(o.nm)}</tspan><tspan fill="#56638A"> ${pct(o.v,N)} %</tspan></text>`}));
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Chaîne de jeu">${s}</svg>`}
+/* page 2, variante lisible : tableau des enclenchements + carte fréquence × efficacité */
+function encStats(P){const by={};P.forEach(s=>{const e=s.enc||'Indiv';(by[e]=by[e]||[]).push(s)});
+ return Object.entries(by).map(([e,L])=>{const top=(arr)=>{const c={};arr.forEach(x=>{if(x)c[x]=(c[x]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return t?t[0]:''};
+  return{e,n:L.length,part:L.length/P.length,adv:L.filter(adv).length/L.length,conv:L.filter(conv).length/L.length,rech:top(L.flatMap(s=>s.rech.map(x=>/^(i\d|\d\d)$/.test(x)?x:encName(x)))),comb:top(L.map(s=>s.comb))}}).sort((a,b)=>b.n-a.n)}
+function encTable(P){const R=encStats(P),top=R.slice(0,8),A=P.filter(adv).length/(P.length||1),C=P.filter(conv).length/(P.length||1);
+ const cell=(v,ref,n)=>{const d=v-ref,bg=n<3?'#F4F7FD':d>=.12?'#DDF2A8':d<=-.12?'#FBD3D6':'#F4F7FD';return `<td style="background:${bg}"><b>${Math.round(v*100)} %</b></td>`};
+ const mx=Math.max(...top.map(r=>r.n),1);
+ const rest=R.slice(8),rn=rest.reduce((a,r)=>a+r.n,0);
+ return `<table class="et"><thead><tr><th>Enclenchement</th><th>Joué</th><th>Avantage créé</th><th>But ou 7 m</th><th>Recherche n°1</th><th>Combiné n°1</th></tr></thead><tbody>${top.map(r=>`<tr><td class="en">${esc(r.e)}</td><td class="jb"><i style="width:${r.n/mx*100}%"></i><span>${r.n} · ${Math.round(r.part*100)} %</span></td>${cell(r.adv,A,r.n)}${cell(r.conv,C,r.n)}<td class="sm">${esc(r.rech)||'—'}</td><td class="sm">${esc(r.comb)||'—'}</td></tr>`).join('')}${rn?`<tr class="au"><td class="en">Autres (${rest.length})</td><td class="jb"><span>${rn} · ${pct(rn,P.length)} %</span></td><td colspan="4"></td></tr>`:''}
+ <tr class="moy"><td class="en">Moyenne équipe</td><td></td><td><b>${Math.round(A*100)} %</b></td><td><b>${Math.round(C*100)} %</b></td><td colspan="2" class="sm">vert / rouge = 12 points au-dessus / au-dessous</td></tr></tbody></table>`}
+function encMap(P){const R0=encStats(P).filter(r=>r.n>=3).slice(0,10),R=[];R0.forEach(q=>{const o=R.find(p=>p.n===q.n&&Math.abs(p.conv-q.conv)<.001);if(o)o.e+=' · '+q.e;else R.push({...q})});const C=P.filter(conv).length/(P.length||1);const W=726,H=205,l=50,r=20,t=26,b=28;
+ const xm=Math.max(.3,...R.map(q=>q.part))*1.08,X=v=>l+v/xm*(W-l-r),Y=v=>H-b-v*(H-t-b);const avgX=1/Math.max(1,encStats(P).length);
+ let g=`<rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}" fill="#F4F7FD" rx="8"/>`;
+ g+=`<line x1="${l}" x2="${W-r}" y1="${Y(C)}" y2="${Y(C)}" stroke="#56638A" stroke-dasharray="5 5"/><text x="${W-r-4}" y="${Y(C)-5}" text-anchor="end" font-size="11" fill="#56638A">moyenne ${Math.round(C*100)} %</text>`;
+ g+=`<text x="${W-r-8}" y="12" text-anchor="end" font-size="12" font-weight="700" fill="#7A9A00">ARMES PRINCIPALES ↗</text><text x="${l+8}" y="12" font-size="12" font-weight="700" fill="#1F55E0">↖ RARES MAIS EFFICACES</text><text x="${W-r-8}" y="${H-b-8}" text-anchor="end" font-size="12" font-weight="700" fill="#E3343F">VOLUME PEU RENTABLE</text>`;
+ [0,.25,.5,.75,1].forEach(v=>g+=`<text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#56638A">${v*100} %</text>`);
+ g+=`<text x="${l}" y="${H-8}" font-size="11" fill="#56638A">← peu joué</text><text x="${W-r}" y="${H-8}" text-anchor="end" font-size="11" fill="#56638A">très joué →</text><text x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="600" fill="#56638A">part des attaques placées · hauteur = % but ou 7 m</text>`;
+ /* étiquettes : à droite de la bulle, décalées vers le bas si elles se chevauchent */
+ const lab=[];let tx='';R.forEach(q=>{const x=X(q.part),y=Y(q.conv),rad=6+Math.sqrt(q.n)*2.2;g+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${q.conv>=C?'#C6F432':'#9AA6C4'}" stroke="#0D1B4C" stroke-width="1.5" opacity=".9"/>`;
+  let lx=x+rad+4,ly=y+4;const w=q.e.length*7.6;{const y0=ly,free=(X0,Y0)=>!lab.some(o=>Math.abs(o.y-Y0)<14&&X0<o.x+o.w&&o.x<X0+w)&&!R.some(p=>{const px=X(p.part),py=Y(p.conv),pr=6+Math.sqrt(p.n)*2.2;return p!==q&&px+pr>X0&&px-pr<X0+w&&Math.abs(py-(Y0-4))<pr+5});let ok=false;
+  for(const [sx,d] of [[1,0],[-1,0],[1,-15],[-1,-15],[1,15],[-1,15],[1,-30],[-1,-30],[1,30]]){const X0=sx>0?x+rad+4:x-rad-4-w,Y0=y0+d;if(Y0<t+8||Y0>H-b)continue;if(free(X0,Y0)){lx=X0;ly=Y0;ok=true;break}}}lab.push({x:lx,y:ly,w});tx+=`<text x="${lx}" y="${ly}" font-size="12.5" font-weight="700" fill="#0D1B4C" paint-order="stroke" stroke="#F4F7FD" stroke-width="3">${esc(q.e)}</text>`});g+=tx;
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Poppins">${g}</svg>`}
+function page2(){const P=ofT(ALL(),TEAM).filter(placed);const a=P.filter(adv),c=a.filter(conv),sh=P.filter(shot),g=sh.filter(s=>s.res==='but');
+ return `<div class="page">${head('Comment marquent-ils ?','2')}<div class="pb">${msgBox(2)}
+ <div class="lab">ATTAQUE PLACÉE · CE QUE PRODUIT CHAQUE ENCLENCHEMENT</div>${encTable(P)}
+ <div class="lab">OÙ SONT LEURS ARMES · fréquence × efficacité (3 séquences au moins)</div>${encMap(P)}
+ <div class="kp"><div><b>${pct(a.length,P.length)} %</b><span>avantage créé (${a.length}/${P.length})</span></div><div><b>${pct(c.length,a.length)} %</b><span>avantages convertis (${c.length}/${a.length})</span></div><div><b>${pct(g.length,sh.length)} %</b><span>efficacité au tir en placé</span></div></div>
+ ${ifList(2)}</div>${foot(P.length+' séquences d’attaque placée, hors jets de 7 m')}</div>`}
+
+function court(inner,h=330){return `<svg viewBox="0 0 726 ${h}" width="726" height="${h}" role="img"><rect width="726" height="${h}" rx="16" fill="#0F1B63"/><rect x="333" y="8" width="60" height="10" fill="none" stroke="#fff" stroke-width="2"/><line x1="0" y1="18" x2="726" y2="18" stroke="#fff" stroke-width="2"/><path d="M60,18 Q60,170 363,170 Q666,170 666,18" fill="#1B2C7A" stroke="#fff" stroke-width="2"/><path d="M0,40 Q20,${h-40} 363,${h-40} Q706,${h-40} 726,40" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="9 9"/>${inner}</svg>`}
+function page3(){const S=ofT(ALL(),TEAM);const G=S.filter(s=>s.sect==='Grand espace');const lanes={gauche:[0,0],axe:[0,0],droite:[0,0]};
+ G.filter(s=>!s.ca&&shot(s)&&s.zone).forEach(s=>{const l=LANE[s.zone];lanes[l][1]++;if(s.res==='but')lanes[l][0]++});const mx=Math.max(1,...Object.values(lanes).map(v=>v[0]));
+ const LX={gauche:110,axe:363,droite:616};
+ const arr=Object.entries(lanes).map(([l,[b,t]])=>{const w=8+b/mx*34;return `<line x1="${LX[l]}" y1="310" x2="${LX[l]}" y2="${l==='axe'?190:80}" stroke="#C6F432" stroke-width="${w}" stroke-linecap="round" opacity="${t?1:.2}"/><polygon points="${LX[l]-w},${l==='axe'?196:86} ${LX[l]+w},${l==='axe'?196:86} ${LX[l]},${l==='axe'?160:50}" fill="#C6F432" opacity="${t?1:.2}"/><g transform="translate(${{gauche:240,droite:486,axe:520}[l]},${l==='axe'?280:120})"><rect x="-82" y="-24" width="164" height="54" rx="10" fill="#0D1B4C" stroke="#C6F432" stroke-opacity=".5"/><text y="-3" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${l}</text><text y="19" text-anchor="middle" font-size="13" fill="#C9D3EE">${f1(b/n())} buts/match · ${pct(b,t)} %</text></g>`}).join('');
+ const ca=G.filter(s=>s.ca&&shot(s)),ar=G.filter(s=>!s.ca&&shot(s));const gb=x=>x.filter(s=>s.res==='but').length;
+ const goals=S.filter(s=>s.res==='but').length;
+ /* d'où part le jeu rapide : possession précédente de l'adversaire et sa fin */
+ const TR=[['arrêt','Arrêt de leur gardien'],['tir','Tir adverse manqué'],['pb','Perte de balle adverse'],['but','But encaissé (engagement)']];const trg={};TR.forEach(([k])=>trg[k]={n:0,ca:0,ar:0,b:0});
+ MATCHES.forEach(m=>{const PP=possessions(m);for(let i=1;i<PP.length;i++){const p=PP[i],q=PP[i-1];if(p.team!==TEAM||q.team===TEAM)continue;const e=q.seqs[q.seqs.length-1].res;if(!trg[e])continue;const t=trg[e];t.n++;
+  const g=p.seqs.filter(s=>s.sect==='Grand espace');if(!g.length)continue;if(g.some(s=>s.ca))t.ca++;else t.ar++;if(g.some(s=>s.res==='but'))t.b++}});
+ const trows=TR.map(([k,l])=>{const t=trg[k];const pc=pct(t.ca+t.ar,t.n);return `<div class="tg-l">${l}<small>${t.n} ballons</small></div><div class="tg-b"><i style="width:${t.n?t.ca/t.n*100:0}%;background:#1F55E0"></i><i style="width:${t.n?t.ar/t.n*100:0}%;background:#C6F432"></i></div><div class="tg-v"><b>${pc} %</b><small>${t.b} but${t.b>1?'s':''}</small></div>`}).join('');
+ const fin={};G.filter(s=>shot(s)&&s.tireur).forEach(s=>{const f=fin[s.tireur]=fin[s.tireur]||[0,0];f[1]++;if(s.res==='but')f[0]++});
+ const top=Object.entries(fin).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]).slice(0,4);
+ const svg=court(arr).replace('width="726" height="330"','width="430" height="196"');
+ return `<div class="page">${head('Comment exploitent-ils le grand espace ?','3')}<div class="pb">${msgBox(3)}
+ <div class="kp"><div><b>${f1(gb(G)/n())}</b><span>buts par match en grand espace, ${pct(gb(G),goals)} % de leurs buts</span></div><div><b>${pct(gb(ca),ca.length)} %</b><span>au tir en contre-attaque (${gb(ca)}/${ca.length}, ${f1(ca.length/n())} tirs/match)</span></div><div><b>${pct(gb(ar),ar.length)} %</b><span>au tir en attaque rapide (${gb(ar)}/${ar.length}, ${f1(ar.length/n())} tirs/match)</span></div></div>
+ <div class="lab">D'OÙ PART LEUR JEU RAPIDE · part des ballons joués en <b style="color:#1F55E0">contre-attaque</b> ou en <b style="color:#7A9A00">attaque rapide</b></div>
+ <div class="tg">${trows}</div>
+ <div class="gs2"><div><div class="lab">ATTAQUE RAPIDE · BUTS PAR SECTEUR DE TIR</div>${svg}<div class="lab" style="font-weight:400;font-size:11px">Secteurs non tagués en contre-attaque.</div></div>
+ <div><div class="lab">QUI FINIT EN GRAND ESPACE</div><div class="fin">${top.map(([p,[b,t]])=>`<div><span>${esc(p)}</span><b>${b}</b><small>/${t} tirs</small></div>`).join('')||'<div><span>—</span></div>'}</div></div></div>
+ ${ifList(3)}</div>${foot(G.length+' séquences de grand espace')}</div>`}
+
+const ZP={alG:[70,40],'6G':[200,120],'6C':[363,150],'6D':[526,120],alD:[656,40],'9G':[150,220],'9C':[363,260],'9D':[576,220],fly:[363,70]};
+function page4(){const S=ALL().filter(s=>s.team!==TEAM);const Z={};S.filter(s=>shot(s)&&s.zone&&!s.vide&&!s.pty).forEach(s=>{Z[s.zone]=Z[s.zone]||[0,0];Z[s.zone][1]++;if(s.res==='but')Z[s.zone][0]++});
+ const col=([b,t])=>t<5?'#9AA6C4':b/t>=.65?'#E3343F':b/t<=.45?'#1E9E4A':'#F29A1B';
+ const zones=Object.entries(ZP).filter(([z])=>Z[z]).map(([z,[x,y]])=>`<rect x="${x-44}" y="${y-26}" width="88" height="52" rx="12" fill="${col(Z[z])}"/><text x="${x}" y="${y-6}" text-anchor="middle" font-size="13" fill="#fff" font-weight="600">${z}</text><text x="${x}" y="${y+16}" text-anchor="middle" font-size="19" fill="#fff" font-family="FFHand">${Z[z][0]}/${Z[z][1]}</text>`).join('');
+ const OP=S.filter(placed);const d={};OP.forEach(s=>{if(s.def)d[s.def]=(d[s.def]||0)+1});const dt=Object.values(d).reduce((a,b)=>a+b,0)||1;
+ const gk={};S.filter(s=>s.gk&&(s.res==='but'||s.res==='arrêt')).forEach(s=>{gk[s.gk]=gk[s.gk]||[0,0];gk[s.gk][1]++;if(s.res==='arrêt')gk[s.gk][0]++});
+ return `<div class="page">${head('Comment défendent-ils ?','4')}<div class="pb">${msgBox(4)}
+ <div class="lab">TIRS ADVERSES CONTRE EUX, PAR ZONE · buts / tirs · rouge = ils encaissent (65 % ou plus), vert = ils tiennent (45 % ou moins)</div>${court(zones,310)}
+ <div class="kp"><div><b>${(Object.entries(d).sort((a,b)=>b[1]-a[1])[0]||['–'])[0]}</b><span>défense la plus jouée · ${Object.entries(d).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+pct(v,dt)+' %').join(' · ')}</span></div>${Object.entries(gk).sort((a,b)=>b[1][1]-a[1][1]).slice(0,2).map(([g,[s,t]])=>`<div><b>${pct(s,t)} %</b><span>arrêts · ${esc(g)} (${s}/${t})</span></div>`).join('')}</div>
+ ${ifList(4)}</div>${foot(OP.length+' attaques placées adverses contre eux')}</div>`}
+
+function roles(){const R={};ofT(ALL(),TEAM).forEach(s=>{if(s.tireur&&s.zone&&!s.vide){const r=ROLE_OF_Z[s.zone];R[s.tireur]=R[s.tireur]||{};R[s.tireur][r]=(R[s.tireur][r]||0)+1}});const out={};Object.entries(R).forEach(([p,o])=>out[p]=Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0]);return out}
+const RP={AG:[60,40],ARG:[190,120],DC:[363,160],ARD:[536,120],AD:[666,40],PIV:[363,60]};
+function page5(){const S=ofT(ALL(),TEAM);const A=S.filter(s=>adv(s)&&!s.pty);const c={};A.forEach(s=>s.crea.forEach(p=>c[p]=(c[p]||0)+1));
+ const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3);const RO=roles();const withC=A.filter(s=>s.crea.length).length||1;
+ const sh=p=>{const L=S.filter(s=>s.tireur===p&&shot(s));return[L.filter(s=>s.res==='but').length,L.length]};
+ const cards=top.map(([p,k])=>{const[no,...nm]=p.split('.');const[b,t]=sh(p);return `<div class="pc"><div class="av">${esc(no)}</div><div class="nm">${esc(nm.join('.'))}</div><div class="rl">${esc(RO[p]||'poste ?')}</div><div class="st"><b>${f1(k/n())}</b> avantages créés / match</div><div class="st"><b>${pct(k,withC)} %</b> des avantages</div><div class="st">${b}/${t} au tir</div></div>`}).join('');
+ /* réseau : créateurs cités ensemble, placés selon le poste */
+ const L={};A.filter(s=>s.crea.length>1).forEach(s=>{const a=[...s.crea].sort();for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const k=a[i]+'|'+a[j];L[k]=(L[k]||0)+1}});
+ const nodes=Object.entries(c).filter(([p])=>RO[p]).slice(0,7);const used={};const place=p=>{const r=RO[p];const b=RP[r];used[r]=(used[r]||0)+1;return[b[0]+(used[r]-1)*44,b[1]+(used[r]-1)*30]};
+ const xy={};nodes.forEach(([p])=>xy[p]=place(p));const mx=Math.max(1,...nodes.map(x=>x[1]));
+ let g='<rect width="726" height="220" rx="16" fill="#F4F7FD"/>';Object.entries(L).forEach(([k,v])=>{const[a,b]=k.split('|');if(xy[a]&&xy[b])g+=`<line x1="${xy[a][0]}" y1="${xy[a][1]}" x2="${xy[b][0]}" y2="${xy[b][1]}" stroke="#1F55E0" stroke-opacity=".35" stroke-width="${2+v*2.2}" stroke-linecap="round"/>`});
+ nodes.forEach(([p,v])=>{const[x,y]=xy[p];const r=14+v/mx*20;g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${p===top[0]?.[0]?'#E3343F':'#0D1B4C'}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="FFHand" font-size="18" fill="#fff">${esc(p.split('.')[0])}</text><text x="${x}" y="${y+r+16}" text-anchor="middle" font-size="12" fill="#56638A">${esc(p.split('.').slice(1).join('.'))}</text>`});
+ return `<div class="page">${head('Qui fait la différence ?','5')}<div class="pb">${msgBox(5)}
+ <div class="lab">LES 3 CRÉATEURS D'AVANTAGE</div><div class="cards">${cards}</div>
+ <div class="lab">RÉSEAU DE CRÉATION · un trait = créateurs ensemble sur une séquence · taille = avantages créés</div><svg viewBox="0 0 726 220" width="726" height="220">${g}</svg>
+ ${ifList(5)}</div>${foot(A.length+' avantages créés, dont '+A.filter(s=>s.crea.length).length+' avec créateur désigné')}</div>`}
+
+function page6(){const se=series(TEAM),sa=seriesAgainst(TEAM);
+ const cells=MATCHES.map((m,i)=>{const o=oppOf(m);const pts=[[0,0]];let d=0;m.seqs.forEach(s=>{if(s.res==='but'){d+=s.team===TEAM?1:-1;pts.push([s.t,d])}});pts.push([3600,d]);
+  const W=350,H=150,x0=(i%2)*376,y0=Math.floor(i/2)*196;const md=Math.max(4,...pts.map(p=>Math.abs(p[1])));const X=t=>x0+10+t/3600*(W-20),Y=v=>y0+H/2+18-v/md*(H/2-18);
+  let g=`<rect x="${x0}" y="${y0}" width="${W}" height="${H+30}" rx="14" fill="#F4F7FD"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(3600)}" y2="${Y(0)}" stroke="#C9D3EE"/>`;
+  /* fractionnement temporel comme la frise de Taguage live : tranches de 10', mi-temps marquée */
+  [0,1,2,3,4,5].forEach(k=>{if(k%2)g+=`<rect x="${X(k*600)}" y="${y0+28}" width="${X(600)-X(0)}" height="${H-12}" fill="#E8EDF8"/>`});
+  [600,1200,2400,3000].forEach(t=>g+=`<line x1="${X(t)}" y1="${y0+28}" x2="${X(t)}" y2="${y0+H+16}" stroke="#C9D3EE" stroke-width="1"/>`);
+  g+=`<line x1="${X(1800)}" y1="${y0+24}" x2="${X(1800)}" y2="${y0+H+16}" stroke="#0D1B4C" stroke-width="1.6"/>`;
+  [[600,"10'"],[1200,"20'"],[1800,'MT'],[2400,"40'"],[3000,"50'"]].forEach(([t,l])=>g+=`<text x="${X(t)}" y="${y0+H+27}" text-anchor="middle" font-size="10" font-weight="${l==='MT'?700:400}" fill="${l==='MT'?'#0D1B4C':'#56638A'}">${l}</text>`);
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(3600)}" y2="${Y(0)}" stroke="#9AA6C4"/>`;
+  g+=`<text x="${x0+12}" y="${y0+20}" font-size="14" font-weight="700" fill="#0D1B4C">${esc(TEAM)} – ${esc(o)} · ${m.final[TEAM]||0}-${m.final[o]||0}</text>`;
+  [...se.filter(x=>x.m===m.id).map(x=>[x,'#9DCB16']),...sa.filter(x=>x.m===m.id).map(x=>[x,'#E3343F'])].forEach(([x,c])=>{g+=`<rect x="${X(x.from)-3}" y="${y0+28}" width="${Math.max(6,X(x.to)-X(x.from)+6)}" height="${H-4}" fill="${c}" opacity=".22" rx="4"/>`});
+  g+=`<polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="#1F55E0" stroke-width="2.4" stroke-linejoin="round"/>`;return g}).join('');
+ const rows=Math.ceil(MATCHES.length/2);
+ return `<div class="page">${head('Quand basculent-ils ?','6')}<div class="pb">${msgBox(6)}
+ <div class="lab">ÉCART AU SCORE, MATCH PAR MATCH · <span style="color:#6A8F00">vert = leurs séries de 3 buts ou plus</span> · <span style="color:#E3343F">rouge = séries contre eux</span></div>
+ <svg viewBox="0 0 726 ${rows*196-16}" width="726" height="${rows*196-16}">${cells}</svg>
+ <div class="kp"><div><b>${se.length}</b><span>séries pour eux (${f1(se.length/n())} par match)</span></div><div><b>${sa.length}</b><span>séries contre eux</span></div><div><b>${se.filter(x=>x.won).length}/${se.length}</b><span>de leurs séries partent d'un ballon gagné</span></div></div>
+ ${ifList(6)}</div>${foot('Série = 3 buts ou plus sans réponse')}</div>`}
+
+function page7(){const C=clips();const dur=t=>Math.min(12,Math.max(6,t.seqs.length?12:0));
+ const tot=C.reduce((a,t)=>a+t.seqs.length*12,0);
+ return `<div class="page">${head('Les clips',VSUS.length?'9':'7')}<div class="pb">
+ <div class="msg">${C.length} montages, ${C.reduce((a,t)=>a+t.seqs.length,0)} séquences, environ ${Math.round(tot/60)} min au total.</div>
+ <table class="cliptab">${C.map(t=>`<tr><td><span class="clip">${t.code}</span></td><td>${t.txt}<small>page ${t.page} · ${t.seqs.length} séquences · ${t.ms} matchs</small></td><td class="n">≈ ${mmss(t.seqs.length*12)}</td></tr>`).join('')||'<tr><td>Aucune tendance retenue.</td></tr>'}</table>
+ <p class="note">Chaque montage reprend les 12 dernières secondes de chaque séquence (l'action qui conclut). L'app exporte un CSV Dartfish par match et par montage, Position en ms depuis le coup d'envoi.</p>
+ </div>${foot('Listes de séquences prêtes pour Dartfish')}</div>`}
+
+/* ---------- 7. Éditeurs (masqués à l'impression) ---------- */
+function editor(p){
+ if(p===0){const C=clips();const opt=k=>`<option value="">sans clip</option>`+C.map(c=>`<option value="${esc(c.id)}"${c.id===k.c?' selected':''}>${c.code} · ${esc(c.txt.replace(/<[^>]+>/g,''))}</option>`).join('');
+  return `<div class="ed"><h3>Couverture</h3><label>Phrase clé<input type="text" data-f="phrase" value="${esc(ST.phrase)}"></label>
+  ${ST.keys.map((k,i)=>`<div class="row3" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label>Clé ${i+1}<input type="text" data-f="key" data-i="${i}" value="${esc(k.t)}"></label><label>Clip qui la prouve<select class="sel" style="background:var(--bg);color:var(--ink);border-color:var(--line);width:100%" data-f="keyc" data-i="${i}">${opt(k)}</select></label></div>`).join('')}</div>`}
+ const L=TEND.filter(t=>t.page===p);const S=selected(p).map(t=>t.id);
+ return `<div class="ed"><h3>Page ${p}</h3><label>Message de la page<input type="text" data-f="msg" data-p="${p}" value="${esc(ST.msg[p]||'')}"></label>
+ ${p===1?`<div class="row3">${ST.words.map((w,i)=>`<label>Mot ${i+1}<input type="text" data-f="word" data-i="${i}" value="${esc(w)}"></label>`).join('')}</div>`:''}
+ ${p>=2&&p<=6?`<label>Tendances détectées (5 séquences et 2 matchs au moins) · 2 au plus sur la page</label><div class="cands">${L.map(t=>`<div class="cand"><input type="checkbox" data-f="sel" data-p="${p}" data-id="${esc(t.id)}" ${S.includes(t.id)?'checked':''} ${!S.includes(t.id)&&S.length>=2?'disabled':''} aria-label="Retenir"><span><b>${t.si}</b> ${t.txt}</span><small>${t.k}/${t.n} · ${t.ms} m.</small></div>`).join('')||'<div class="cand none">Aucune tendance ne passe les seuils.</div>'}</div>`:''}</div>`}
+
+function clipCSV(t,mid){const L=t.seqs.filter(s=>s.m===mid).sort((a,b)=>a.ms-b.ms);const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+ const rows=L.map(s=>{const end=s.ms+s.dur,st=Math.max(s.ms,end-12000);return [t.code+' '+t.txt.replace(/<[^>]+>/g,''),String(st),String(end-st),t.code,mmss(s.t),s.score||'',s.enc||'',s.zone||'',s.res||''].map(q).join(',')});
+ return '﻿'+['Nom,Position,Durée:,clip,chrono,score,enclenchement,secteur,résultat',...rows].join('\r\n')+'\r\n'}
+function editor7(){const C=clips();return `<div class="ed"><h3>Clips · listes pour Dartfish</h3><p class="msgline">Un CSV par match et par montage. Copier, coller dans un fichier .csv, puis l’importer dans Dartfish calé au coup d’envoi de la vidéo du match.</p>
+ <div class="cands">${C.map(t=>`<div class="cand" style="grid-template-columns:auto minmax(0,1fr)"><span class="clip">${t.code}</span><span>${t.txt}<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${MATCHES.filter(m=>t.seqs.some(s=>s.m===m.id)).map(m=>`<button class="btn" style="min-height:36px;font-size:13px" data-copy="${esc(t.id)}" data-m="${esc(m.id)}">${esc(m.id)} · ${t.seqs.filter(s=>s.m===m.id).length}</button>`).join('')}</span></span></div>`).join('')}</div></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=clips().find(c=>c.id===b.dataset.copy);try{await navigator.clipboard.writeText(clipCSV(t,b.dataset.m));b.textContent='Copié ✓'}catch(_){b.textContent='Copie refusée'}});
+
+/* ---------- page « Contre nous » : ce qui change face à nous, et qui est sur le terrain chez nous quand ils basculent ---------- */
+function usData(){if(!VSUS.length)return null;const m=VSUS.slice().sort((a,b)=>(mDate(b)||0)-(mDate(a)||0))[0];const T=TEAM;
+ const d=mDate(m),age=d?Math.round((Date.now()-d)/2629800000):null;
+ const H=ofT(ALL(),T),V=ofT(m.seqs,T);
+ const met=L=>{const P=L.filter(placed),sh=L.filter(s=>shot(s)&&!s.pty),g=L.filter(s=>s.res==='but');return{P,adv:P.filter(adv).length/(P.length||1),conv:P.filter(conv).length/(P.length||1),eff:sh.filter(s=>s.res==='but').length/(sh.length||1),ge:g.filter(s=>s.sect==='Grand espace').length/(g.length||1)}};
+ const h=met(H),v=met(V);const share=(P,e)=>P.filter(s=>(s.enc||'Indiv')===e).length/(P.length||1);
+ const encs=[...new Set(h.P.concat(v.P).map(s=>s.enc||'Indiv'))].map(e=>({e,h:share(h.P,e),v:share(v.P,e)})).sort((a,b)=>Math.max(b.h,b.v)-Math.max(a.h,a.v)).slice(0,5);
+ const rows=[['Avantage créé en placé',h.adv,v.adv,1],['But ou 7 m en placé',h.conv,v.conv,1],['Efficacité au tir',h.eff,v.eff,1],['Part de leurs buts en grand espace',h.ge,v.ge,0],...encs.map(x=>['Part de « '+x.e+' »',x.h,x.v,0])];
+ /* nos joueurs sur le terrain pendant leurs possessions (Joueurs sur le terrain, Taguage live relié à Temps de jeu) */
+ const PP=possessions(m),pl={};let nD=0,gD=0;
+ PP.forEach(p=>{const s0=p.seqs[0];if(!s0.court||!s0.court.length)return;const def=p.team===T,g=p.seqs.filter(s=>s.res==='but').length;if(def){nD++;gD+=g}
+  s0.court.forEach(x=>{const o=pl[x]=pl[x]||{p:x,d:0,ga:0,gf:0,a:0};if(def){o.d++;o.ga+=g}else{o.a++;o.gf+=g}})});
+ const avg=gD/(nD||1);const PL=Object.values(pl).filter(o=>o.d>=6).map(o=>Object.assign(o,{r:o.ga/o.d,pm:o.gf-o.ga})).sort((a,b)=>b.r-a.r);
+ const ser=withM([m],()=>({se:series(T),sa:seriesAgainst(T)}));
+ /* pendant leurs séries : qui était chez nous sur le terrain */
+ const inS={};ser.se.forEach(x=>{m.seqs.filter(s=>s.t>=x.from-60&&s.t<=x.to&&s.team===T).forEach(s=>(s.court||[]).forEach(p=>inS[p]=(inS[p]||0)+1))});
+ const hasCourt=m.seqs.some(s=>s.court&&s.court.length);
+ return{m,T,d,age,h,v,rows,PL,avg,nD,ser,inS,hasCourt}}
+function pageUs(){const U=usData();if(!U)return '';const {m,T,d,age,rows,PL,avg,ser,inS,hasCourt}=U;const o=oppOf(m);
+ const warn=age==null?'<span style="color:#56638A">date inconnue (le nom de la vidéo doit commencer par AAMMJJ)</span>':age>18?`<b style="color:#E3343F">il y a ${age} mois : plus de 18 mois, à prendre avec prudence</b>`:age>12?`<b style="color:#F29A1B">il y a ${age} mois</b>`:`il y a ${age} mois`;
+ const bar=(v,c)=>`<div class="ub"><i style="width:${Math.round(v*100)}%;background:${c}"></i><span>${Math.round(v*100)} %</span></div>`;
+ const tr=rows.map(([l,a,b,risk])=>{const dl=Math.round((b-a)*100);const col=!risk?'#0D1B4C':dl>=8?'#E3343F':dl<=-8?'#6A8F00':'#56638A';return `<tr><td class="ul">${esc(l)}</td><td>${bar(a,'#C9D3EE')}</td><td>${bar(b,'#1F55E0')}</td><td class="ud" style="color:${col}">${dl>0?'+':''}${dl}</td></tr>`}).join('');
+ /* courbe de l'écart, découpée en 10' */
+ const W=726,H=150,X=t=>14+t/3600*(W-28);const pts=[[0,0]];let dd=0;m.seqs.forEach(s=>{if(s.res==='but'){dd+=s.team===T?1:-1;pts.push([s.t,dd])}});pts.push([3600,dd]);const md=Math.max(4,...pts.map(p=>Math.abs(p[1])));const Y=v=>H/2+4-v/md*(H/2-22);
+ let g=`<rect width="${W}" height="${H+16}" rx="12" fill="#F4F7FD"/>`;[1,3,5].forEach(k=>g+=`<rect x="${X(k*600)}" y="10" width="${X(600)-X(0)}" height="${H-14}" fill="#E8EDF8"/>`);
+ g+=`<line x1="${X(1800)}" y1="6" x2="${X(1800)}" y2="${H-2}" stroke="#0D1B4C" stroke-width="1.6"/>`;[[600,"10'"],[1200,"20'"],[1800,'MT'],[2400,"40'"],[3000,"50'"]].forEach(([t,l])=>g+=`<text x="${X(t)}" y="${H+10}" text-anchor="middle" font-size="10" font-weight="${l==='MT'?700:400}" fill="#56638A">${l}</text>`);
+ ser.se.forEach(x=>g+=`<rect x="${X(x.from)-3}" y="10" width="${Math.max(6,X(x.to)-X(x.from)+6)}" height="${H-14}" fill="#E3343F" opacity=".2" rx="4"/>`);ser.sa.forEach(x=>g+=`<rect x="${X(x.from)-3}" y="10" width="${Math.max(6,X(x.to)-X(x.from)+6)}" height="${H-14}" fill="#9DCB16" opacity=".25" rx="4"/>`);
+ g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(3600)}" y2="${Y(0)}" stroke="#9AA6C4"/><polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="#1F55E0" stroke-width="2.4" stroke-linejoin="round"/><text x="${W-14}" y="22" text-anchor="end" font-size="11" fill="#56638A">au-dessus = ${esc(T)} devant</text>`;
+ const PLs=PL.length>6?PL.slice(0,4).concat([null],PL.slice(-2)):PL;const prow=PLs.map(p=>{if(!p)return '<tr><td colspan="5" style="background:#fff;text-align:center;color:#9AA6C4;font-size:11px;padding:0">…</td></tr>';const dl=Math.round((p.r-avg)*100);const col=dl>=8?'#E3343F':dl<=-8?'#6A8F00':'#0D1B4C';return `<tr><td class="ul">${esc(p.p)}</td><td class="n">${p.d}</td><td class="n" style="color:${col};font-weight:700">${Math.round(p.r*100)} %</td><td class="n">${p.pm>0?'+':''}${p.pm}</td><td class="n">${inS[p.p]||0}</td></tr>`}).join('');
+ return `<div class="page">${head('Et contre nous ?','7')}<div class="pb">${msgBox(7)}
+ <div class="lab">${esc(m.id)} · ${esc(T)} ${m.final[T]||0}-${m.final[o]||0} ${esc(o)} · ${warn} · hors des pages 1 à 6</div>
+ <div class="lab">CE QUI CHANGE CONTRE NOUS · <span style="color:#9AA6C4">leurs ${MATCHES.length} autres matchs</span> / <span style="color:#1F55E0">contre nous</span> · écart en points (rouge = plus dangereux pour nous)</div>
+ <table class="ut">${tr}</table>
+ <div class="lab">ÉCART AU SCORE CONTRE NOUS · <span style="color:#E3343F">rouge = leurs séries de 3 buts</span> · <span style="color:#6A8F00">vert = nos séries</span></div>
+ <svg viewBox="0 0 ${W} ${H+16}" width="${W}" height="${H+16}">${g}</svg>
+ ${hasCourt?`<div class="lab">CHEZ NOUS SUR LE TERRAIN PENDANT LEURS ATTAQUES · buts encaissés par possession défendue (moyenne ${Math.round(avg*100)} %)</div>
+ <table class="ut up"><thead><tr><th>Joueur</th><th>Poss. défendues</th><th>Buts encaissés / poss.</th><th>+/−</th><th>Pendant leurs séries</th></tr></thead><tbody>${prow}</tbody></table>`:'<p class="note">Pas de colonne « Joueurs sur le terrain » dans ce match : export Taguage live relié à Temps de jeu nécessaire.</p>'}
+ </div>${foot('Match contre nous traité à part · joueurs sur le terrain : Taguage live + Temps de jeu')}</div>`}
+
+/* ---------- page « contre nous » n° 2 : leur attaque face à nos défenses, leurs mouvements spécifiques, leur défense contre nous ---------- */
+function usData2(){if(!VSUS.length)return null;const m=VSUS.slice().sort((a,b)=>(mDate(b)||0)-(mDate(a)||0))[0];const T=TEAM;
+ const VA=ofT(m.seqs,T).filter(placed),HA=ofT(ALL(),T).filter(placed);
+ const top=(L,f)=>{const c={};L.forEach(s=>{const v=f(s);if(v)c[v]=(c[v]||0)+1});const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return e?{v:e[0],k:e[1]}:null};
+ const DEFN=['alignée','étagée','stricte'];
+ const vsDef=DEFN.map(d=>{const L=VA.filter(s=>s.def===d);if(L.length<4)return null;const e=top(L,s=>s.enc||'Indiv'),r=top(L,s=>(s.rech[0]||'')),c=top(L,s=>s.comb?(s.enc||'Indiv')+' + '+s.comb:'');
+  return{d,n:L.length,e,r,c,adv:L.filter(adv).length/L.length,conv:L.filter(conv).length/L.length}}).filter(Boolean);
+ /* mouvements spécifiques : enclenchement (et combinés) joué au moins 3 fois contre nous, rare ou absent de leurs habitudes */
+ const key=s=>(s.enc||'Indiv')+(s.comb?' + '+s.comb:'');const cnt=(L,k)=>L.filter(s=>key(s)===k).length;
+ const spec=[...new Set(VA.map(key))].map(k=>{const L=VA.filter(s=>key(s)===k),hv=cnt(HA,k)/(HA.length||1),vv=L.length/(VA.length||1);const dd=top(L,s=>s.def);
+  return{k,n:L.length,hv,vv,dd,conv:L.filter(conv).length/L.length}}).filter(x=>x.n>=3&&(x.hv<.05||x.vv>=2*x.hv)).sort((a,b)=>b.n-a.n).slice(0,4);
+ /* leur défense : contre nous / habituellement (quand ils défendent dans leurs autres matchs) */
+ const VD=m.seqs.filter(s=>s.team!==T&&placed(s)&&s.def),HD=ALL().filter(s=>s.team!==T&&placed(s)&&s.def);
+ const dRows=DEFN.map(d=>{const v=VD.filter(s=>s.def===d),h=HD.filter(s=>s.def===d);return{d,h:h.length/(HD.length||1),v:v.length/(VD.length||1),n:v.length,conv:v.length?v.filter(conv).length/v.length:null}}).filter(x=>x.h>0||x.v>0);
+ const ad={h:HD.filter(s=>s.ad).length/(HD.length||1),v:VD.filter(s=>s.ad).length/(VD.length||1)};
+ const ourAvg=VD.length?VD.filter(conv).length/VD.length:0;
+ return{m,T,vsDef,spec,dRows,ad,ourAvg,VA,VD}}
+function pageUs2(){const U=usData2();if(!U)return '';const {m,T,vsDef,spec,dRows,ad,ourAvg}=U;const o=oppOf(m);const P=v=>Math.round(v*100)+' %';
+ const bar=(v,c)=>`<div class="ub"><i style="width:${Math.round(v*100)}%;background:${c}"></i><span>${Math.round(v*100)} %</span></div>`;
+ const r1=vsDef.map(x=>`<tr><td class="ul">Notre ${esc(x.d)}</td><td class="n">${x.n}</td><td>${x.e?`<b>${esc(x.e.v)}</b> ${pct(x.e.k,x.n)} %`:'—'}</td><td>${x.r?esc(x.r.v):'—'}</td><td>${x.c?esc(x.c.v):'—'}</td><td class="n"><b>${P(x.adv)}</b></td><td class="n" style="color:${x.conv-U.VA.filter(conv).length/(U.VA.length||1)>=.12?'#E3343F':'#0D1B4C'};font-weight:700">${P(x.conv)}</td></tr>`).join('');
+ const sp=spec.map(x=>`<div class="sp"><b>${esc(x.k)}</b><span>${x.n} fois contre nous${x.dd?`, dont ${x.dd.k} face à notre ${esc(x.dd.v)}`:''} · ${x.hv<.005?'jamais joué ailleurs':P(x.hv)+' de leurs attaques ailleurs'} · <b style="color:${x.conv>=.5?'#E3343F':'#0D1B4C'}">${P(x.conv)} but ou 7 m</b></span></div>`).join('')||'<p class="note">Aucun enclenchement propre à ce match (3 fois au moins, rare ailleurs).</p>';
+ const r3=dRows.map(x=>`<tr><td class="ul">${esc(x.d[0].toUpperCase()+x.d.slice(1))}</td><td>${bar(x.h,'#C9D3EE')}</td><td>${bar(x.v,'#1F55E0')}</td><td class="n">${x.conv==null?'—':`<b style="color:${x.conv>=ourAvg+.1?'#6A8F00':x.conv<=ourAvg-.1?'#E3343F':'#0D1B4C'}">${P(x.conv)}</b> <small>(${x.n})</small>`}</td></tr>`).join('');
+ return `<div class="page">${head('Contre nous : les mouvements','8')}<div class="pb">${msgBox(8)}
+ <div class="lab">LEUR ATTAQUE PLACÉE FACE À NOS DÉFENSES · ${esc(m.id)}</div>
+ <table class="ut up"><thead><tr><th>Notre défense</th><th>Poss.</th><th>Enclenchement n°1</th><th>Recherche n°1</th><th>Combiné n°1</th><th>Avantage créé</th><th>But ou 7 m</th></tr></thead><tbody>${r1||'<tr><td colspan="7">Défense non taguée.</td></tr>'}</tbody></table>
+ <div class="lab">LEURS MOUVEMENTS SPÉCIFIQUES CONTRE NOUS · joués 3 fois au moins, rares ou absents de leurs ${MATCHES.length} autres matchs</div>
+ <div class="sps">${sp}</div>
+ <div class="lab">COMMENT ILS NOUS ONT DÉFENDU · <span style="color:#9AA6C4">leurs habitudes</span> / <span style="color:#1F55E0">contre nous</span> · notre réussite (but ou 7 m) face à chaque défense</div>
+ <table class="ut"><thead><tr><th>Leur défense</th><th>Habituellement</th><th>Contre nous</th><th>Notre réussite</th></tr></thead><tbody>${r3}<tr><td class="ul">Défense agressive (ad)</td><td>${bar(ad.h,'#C9D3EE')}</td><td>${bar(ad.v,'#1F55E0')}</td><td></td></tr></tbody></table>
+ </div>${foot('Match contre nous traité à part · notre réussite moyenne en placé : '+P(ourAvg))}</div>`}
+const PAGES=[page0,page1,page2,page3,page4,page5,page6,pageUs,pageUs2,page7];
+function render(){const root=$('pages');root.innerHTML=PAGES.map((f,i)=>(f===pageUs||f===pageUs2)&&!VSUS.length?'':`${f===page7?editor7():editor(i)}<div class="pw" data-p="${i}">${f()}</div>`).join('');fit()}
+function fit(){document.querySelectorAll('.pw').forEach(w=>{const pg=w.firstElementChild;const k=Math.min(1,w.clientWidth/794);pg.style.transform=`scale(${k})`;w.style.height=(1123*k)+'px'})}
+new ResizeObserver(()=>fit()).observe(document.body);
+document.addEventListener('input',e=>{const el=e.target;const f=el.dataset.f;if(!f)return;
+ if(f==='phrase')ST.phrase=el.value;if(f==='key')ST.keys[+el.dataset.i].t=el.value;if(f==='msg')ST.msg[el.dataset.p]=el.value;if(f==='word')ST.words[+el.dataset.i]=el.value;
+ saveST();refreshPages()});
+document.addEventListener('change',e=>{const el=e.target;const f=el.dataset.f;if(!f)return;
+ if(f==='keyc'){ST.keys[+el.dataset.i].c=el.value;saveST();refreshPages()}
+ if(f==='sel'){const p=el.dataset.p;const cur=selected(+p).map(t=>t.id);let s=new Set(cur);if(el.checked)s.add(el.dataset.id);else s.delete(el.dataset.id);ST.sel[p]=[...s].slice(0,2);saveST();render()}});
+function refreshPages(){document.querySelectorAll('.pw').forEach(w=>{const i=+w.dataset.p;w.innerHTML=PAGES[i]()});fit()}
+
+/* ---------- 8. Tableau des matchs et contrôle ---------- */
+function table(){const SRC=CUR?CUR.src:[];const RO=SRC.map((f,fi)=>{const ctl=`<td class="ctl"><input type="checkbox" data-src="${fi}"${f.on?' checked':''} aria-label="Inclure ${esc(f.name)}"><button class="x" data-rm="${fi}" aria-label="Retirer ${esc(f.name)}" title="Retirer">×</button></td>`;const m=ALLM.find(x=>x.srcName===f.name);
+  if(!m)return `<tr class="off">${ctl}<td colspan="7">${esc(f.mid||f.name)}<br><span class="msgline">${f.on?'fichier illisible':'non inclus dans l’analyse'}</span></td></tr>`;const o=oppOf(m);const S=m.seqs;const sh=S.filter(s=>shot(s)&&!s.pty);const z=pct(sh.filter(s=>s.zone).length,sh.length);const av=S.filter(s=>adv(s)&&!s.pty);const c=pct(av.filter(s=>s.crea.length).length,av.length);
+  const mm=/([A-Z]{3})\s*[- ]\s*([A-Z]{3})(?:\s+\d+\s+\d+)?\s*$/.exec(m.id);const[t1,t2]=mm?[mm[1],mm[2]]:m.teams;const W=S.filter(s=>/^\d+:\d+$/.test(s.score));
+  const agree=W.filter(s=>{const[a,b]=s.score.split(':').map(Number);return a===(s.sc[t1]||0)&&b===(s.sc[t2]||0)}).length;const ok=!W.length||agree/W.length>=.95;const ind=Math.min(z,c);const tg=ind>=90&&ok?['t-ok','bon']:ind>=75?['t-m','moyen']:['t-ko','faible'];
+  return `<tr>${ctl}<td>${esc(m.id)}<br><span class="msgline">${esc(m.src||'')}${VSUS.includes(m)?' · <b style="color:#E3343F">contre nous, traité à part</b>':''}</span></td><td class="n">${m.final[TEAM]||0}-${m.final[o]||0}</td><td class="n">${S.length}</td><td class="n">${z} %</td><td class="n">${c} %</td><td>${ok?'vérifié':'écart'}</td><td><span class="tag ${tg[0]}">${tg[1]}</span></td></tr>`}).join('');
+ $('mtab').innerHTML=`<thead><tr><th>Inclus</th><th>Match</th><th>Score</th><th>Séquences</th><th>Tirs avec zone</th><th>Avantages avec créateur</th><th>Score recalculé</th><th>Confiance</th></tr></thead><tbody>${RO}</tbody>`;
+ const teams={};ALLM.forEach(m=>m.teams.forEach(t=>teams[t]=(teams[t]||0)+1));
+ $('teamSel').innerHTML=Object.entries(teams).sort((a,b)=>b[1]-a[1]).map(([t,k])=>`<option value="${esc(t)}"${t===TEAM?' selected':''}>Équipe étudiée : ${esc(t)} (${k} m.)</option>`).join('');
+ const cols=[...new Set(MATCHES.flatMap(m=>m.cols))];
+ let h='';if(PANEL){h+=Object.entries(PANEL).map(([k,v])=>`<div><b>${esc(k)}</b> ${cols.includes(k)?'<span class="tag t-ok">dans les CSV</span>':'<span class="tag t-m">absente des CSV</span>'}<br><span class="msgline">${esc(v.join(' · '))}</span></div>`).join('')}
+ else h+=`<div class="msgline">Aucun fichier de panneau (.TaggingProject) importé. Colonnes lues dans les CSV : ${esc(cols.join(', '))}.</div>`;
+ const miss=!['expl','att','attaqué','encl'].some(c=>cols.includes(c));if(miss)h+=`<div><b>Mots-clés d'exploitation</b> <span class="tag t-m">absents</span><br><span class="msgline">La chaîne de jeu passe alors directement de l'enclenchement à l'impact.</span></div>`;
+ MATCHES.filter(m=>m.anom&&m.anom.length).forEach(m=>{h+=`<div><b>${esc(m.id)} : ${m.anom.length} joueur${m.anom.length>1?'s':''} mal rangé${m.anom.length>1?'s':''}</b> <span class="tag t-m">non compté${m.anom.length>1?'s':''}</span><br><span class="msgline">${m.anom.map(esc).join('<br>')}</span></div>`});
+ $('panbody').innerHTML=h}
+
+/* ---------- 9. Chargement ---------- */
+function setMatches(list,label){ALLM=list;const teams={};ALLM.forEach(m=>m.teams.forEach(t=>teams[t]=(teams[t]||0)+1));TEAM=Object.entries(teams).sort((a,b)=>b[1]-a[1])[0][0];splitVs();start(label)}
+function start(label){$('aiBox').hidden=false;$('chatFab').hidden=false;if(!loadST()&&window.DEMO&&label==='demo')ST=JSON.parse(JSON.stringify(window.DEMO));
+ TEND=tendencies();table();render();$('srcmsg').textContent=label==='demo'?'Données d’exemple : 4 matchs simulés au format du panneau FrA 2027 et 1 match FRA-DEN simulé au format Taguage live (fictifs). Importez vos CSV pour les remplacer.':'Vos fichiers sont lus sur cet appareil : rien n’est envoyé, sauf le dossier chiffré si vous lancez l’IA.'}
+/* ---------- 10. Analyse IA : le moteur calcule, l'IA rédige et choisit, l'analyste valide ----------
+   Envoyé à l'IA : chiffres agrégés, numéros de maillot sous forme de jetons ([ISL14]), identifiants de séquences. Jamais les noms ni la vidéo (accord FFHB). */
+let SAMPLE=null,AIRUN=null;
+function rosterAll(){const R={};MATCHES.forEach(m=>m.seqs.forEach(s=>{if(s.tireur&&!s.vide)R[s.tireur]=s.team;s.crea.forEach(p=>R[p]=R[p]||s.team);if(s.gk&&s.opp)R[s.gk]=s.opp;s.pert.forEach(p=>{if(s.opp)R[p]=R[p]||s.opp})}));return R}
+function dossier(){const T=TEAM,RO=rosterAll(),NAMES={};const keys=Object.keys(RO).sort((a,b)=>b.length-a.length);
+ const tok=p=>{const m=/^(\d+)\./.exec(p||'');if(!m||!RO[p])return p;const k='['+RO[p]+m[1]+']';NAMES[k]=p;return k};
+ const anon=txt=>{let t=String(txt).replace(/<[^>]+>/g,'');keys.forEach(p=>{if(t.includes(p))t=t.split(p).join(tok(p))});return t};
+ const S=ofT(ALL(),T),P=MATCHES.flatMap(possessions).filter(p=>p.team===T),sh=S.filter(shot),g=sh.filter(s=>s.res==='but');
+ const AP=S.filter(placed),a=AP.filter(adv),c=a.filter(conv);
+ const sect={};S.filter(s=>s.res==='but').forEach(s=>sect[s.sect]=(sect[s.sect]||0)+1);
+ const OP=ALL().filter(s=>s.team!==T&&placed(s));const d={};OP.forEach(s=>{if(s.def)d[s.def]=(d[s.def]||0)+1});
+ const gk={};ALL().filter(s=>s.team!==T&&s.gk&&(s.res==='but'||s.res==='arrêt')).forEach(s=>{const k=tok(s.gk);gk[k]=gk[k]||{arrets:0,tirs_cadres:0};gk[k].tirs_cadres++;if(s.res==='arrêt')gk[k].arrets++});
+ const cr={};S.filter(s=>adv(s)&&!s.pty).forEach(s=>s.crea.forEach(p=>{const k=tok(p);cr[k]=(cr[k]||0)+1}));
+ const se=series(T),sa=seriesAgainst(T);
+ const SID=new Map();let i=0;const sid=s=>{if(!SID.has(s))SID.set(s,'S'+(++i));return SID.get(s)};
+ const tend=TEND.map((t,j)=>({id:'T'+(j+1),page:t.page,type:t.si,texte:anon(t.txt),fois:t.k,sur:t.n,pct:pct(t.k,t.n),matchs:t.ms,
+  sequences:[...t.seqs].sort((x,y)=>y.ms-x.ms).slice(0,14).map(s=>({id:sid(s),match:s.m,minute:mmss(s.t),score_avant:s.score,phase:s.sect,enclenchement:s.enc||(placed(s)?'initiative individuelle':''),combines:s.comb,zone:s.zone,resultat:s.res+(s.imm?' (immanquable)':''),recherche:s.rech,createurs:s.crea.map(tok),tireur:s.tireur?tok(s.tireur):''}))}));
+ const D={equipe_etudiee:T,nb_matchs:MATCHES.length,
+  matchs:MATCHES.map(m=>({id:m.id,adversaire:oppOf(m),score:(m.final[T]||0)+'-'+(m.final[oppOf(m)]||0)})),
+  chiffres:{buts_par_match:+(g.length/n()).toFixed(1),possessions_par_match:+(P.length/n()).toFixed(1),efficacite_tir_pct:pct(g.length,sh.length),buts_par_secteur:sect,
+   attaque_placee:{sequences:AP.length,avantage_cree_pct:pct(a.length,AP.length),avantages_convertis_pct:pct(c.length,a.length)},
+   immanquables_par_match:+(S.filter(s=>s.imm).length/n()).toFixed(1),defense_jouee:d,leurs_gardiens:gk,createurs_avantage:cr,
+   series_de_3_buts:{pour_eux:se.length,dont_apres_ballon_gagne:se.filter(x=>x.won).length,contre_eux:sa.length,dont_apres_leur_perte:sa.filter(x=>x.won).length}},
+  tendances:tend};
+ /* match contre nous : bloc séparé (numéros seulement) */
+ {const U=usData();if(U){const tf=p=>{const m=/^(\d+)\./.exec(p);if(!m)return p;const k='['+US+m[1]+']';NAMES[k]=p;return k};
+  D.contre_nous={match:U.m.id,date_il_y_a_mois:U.age,score:(U.m.final[U.T]||0)+'-'+(U.m.final[oppOf(U.m)]||0),ecarts_habitudes_vs_contre_nous:U.rows.map(([l,a,b])=>({indicateur:l,habitude_pct:Math.round(a*100),contre_nous_pct:Math.round(b*100)})),
+   series_de_3_buts:{pour_eux:U.ser.se.length,pour_nous:U.ser.sa.length},buts_encaisses_par_possession_moyenne_pct:Math.round(U.avg*100),
+   ...(()=>{const W=usData2();return{attaque_face_a_nos_defenses:W.vsDef.map(x=>({notre_defense:x.d,possessions:x.n,enclenchement_1:x.e&&x.e.v,recherche_1:x.r&&x.r.v,avantage_cree_pct:Math.round(x.adv*100),but_ou_7m_pct:Math.round(x.conv*100)})),mouvements_specifiques:W.spec.map(x=>({mouvement:x.k,fois_contre_nous:x.n,part_ailleurs_pct:Math.round(x.hv*100),but_ou_7m_pct:Math.round(x.conv*100)})),leur_defense_contre_nous:W.dRows.map(x=>({defense:x.d,habitude_pct:Math.round(x.h*100),contre_nous_pct:Math.round(x.v*100),notre_reussite_pct:x.conv==null?null:Math.round(x.conv*100)}))}})(),
+   nos_joueurs_sur_le_terrain:U.PL.map(p=>({joueur:tf(p.p),possessions_defendues:p.d,buts_encaisses_par_possession_pct:Math.round(p.r*100),plus_moins:p.pm,possessions_pendant_leurs_series:U.inS[p.p]||0}))}}}
+ const MAPT={},MAPS={};tend.forEach((x,j)=>{MAPT[x.id]=TEND[j]});SID.forEach((v,s)=>MAPS[v]=s);
+ return{D,NAMES,MAPT,MAPS}}
+const AI_RULES=`Tu es analyste vidéo de l'équipe de France masculine de handball. Tu prépares un rapport sur un futur adversaire à partir d'un DOSSIER de faits calculés par l'application (JSON ci-dessous). Le staff lira le rapport sur téléphone.
+Règles :
+- N'utilise QUE les chiffres du dossier. N'en calcule pas de nouveaux, n'en invente aucun.
+- Les joueurs sont des jetons comme [ISL14] : écris-les tels quels, jamais de nom.
+- Pour chaque page (2 à 6), choisis au plus 2 tendances du dossier qui portent sur cette page (champ "page"), les plus utiles pour préparer le match. Pour chacune, écris un constat d'une phrase (18 mots au plus) qui dit ce que le staff doit retenir, et choisis au plus 8 séquences parmi celles de la tendance, les plus parlantes pour un montage vidéo (variété des matchs, action nette).
+- Un message par page (1 à 6) : une seule idée, 15 mots au plus, ton direct de coach.
+- La phrase clé (20 mots au plus), 3 mots d'identité, 3 clés du match reliées chacune à une tendance retenue.
+- Avec un seul match, reste prudent : parle de ce match, pas d'habitudes.
+- Le bloc "contre_nous" (s'il existe) porte sur notre dernier match contre eux, traité à part : ses chiffres ne sont pas dans leurs habitudes, ne les mélange pas. Écris pour la page 7 un message (15 mots au plus) sur ce qui change contre nous, et pour la page 8 un message sur leurs mouvements spécifiques ou leur défense contre nous ; les jetons [FRA7] sont nos joueurs.
+- Français, phrases courtes, sans jargon statistique.
+Réponds UNIQUEMENT avec un objet JSON de cette forme :
+{"phrase":"","mots":["","",""],"cles":[{"texte":"","tendance":"T1"}],"pages":{"1":{"message":""},"2":{"message":"","retenues":[{"tendance":"T1","constat":"","sequences":["S1"],"raison":""}]},"3":{...},"4":{...},"5":{...},"6":{...},"7":{"message":""},"8":{"message":""}}}`;
+function numbersIn(t){return(String(t).replace(/\[[A-Z]{3}\d+\]/g,'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.'))}
+function validate(out,pack){const allowed=new Set(numbersIn(JSON.stringify(pack.D)).concat(['1','2','3']));const bad=[];
+ const chk=(txt,where)=>{const u=numbersIn(txt).filter(x=>!allowed.has(x)&&!allowed.has(String(+x)));if(u.length){bad.push(where+' : chiffre absent du dossier ('+u.join(', ')+')');return false}return true};
+ const R={phrase:'',mots:['','',''],cles:[],pages:{}};
+ if(out&&typeof out.phrase==='string'&&chk(out.phrase,'Phrase clé'))R.phrase=out.phrase;
+ if(Array.isArray(out&&out.mots))R.mots=out.mots.slice(0,3).map(String);
+ for(let p=1;p<=8;p++){const pg=out&&out.pages&&out.pages[p]||{};const r={message:'',retenues:[]};
+  if(typeof pg.message==='string'&&chk(pg.message,'Message page '+p))r.message=pg.message;
+  (Array.isArray(pg.retenues)?pg.retenues:[]).slice(0,2).forEach(x=>{const t=pack.MAPT[x.tendance];
+   if(!t||t.page!==p){bad.push('Page '+p+' : tendance '+x.tendance+' inconnue ou hors page');return}
+   if(!chk(x.constat||'','Constat '+x.tendance))return;
+   const okS=(Array.isArray(x.sequences)?x.sequences:[]).map(id=>pack.MAPS[id]).filter(s=>s&&t.seqs.includes(s)).slice(0,8);
+   const drop=(x.sequences||[]).length-okS.length;if(drop>0)bad.push('Constat '+x.tendance+' : '+drop+' séquence(s) hors tendance écartée(s)');
+   r.retenues.push({t,constat:String(x.constat||''),seqs:okS,raison:String(x.raison||'')})});
+  R.pages[p]=r}
+ (Array.isArray(out&&out.cles)?out.cles:[]).slice(0,3).forEach((k,i)=>{const t=pack.MAPT[k.tendance];if(chk(k.texte||'','Clé '+(i+1)))R.cles.push({texte:String(k.texte||''),t})});
+ return{R,bad}}
+function deTok(t,NAMES){return String(t||'').replace(/\[[A-Z]{3}\d+\]/g,k=>NAMES[k]||k)}
+function applyAI(R,NAMES){ST.phrase=deTok(R.phrase,NAMES);ST.words=R.mots.map(w=>deTok(w,NAMES));while(ST.words.length<3)ST.words.push('');
+ ST.msg={};ST.sel={};ST.cst={};ST.clip={};
+ for(let p=1;p<=8;p++){const r=R.pages[p];ST.msg[p]=deTok(r.message,NAMES);if(p>=2&&p<=6){ST.sel[p]=r.retenues.map(x=>x.t.id);r.retenues.forEach(x=>{ST.cst[x.t.id]=deTok(x.constat,NAMES);if(x.seqs.length)ST.clip[x.t.id]=x.seqs.map(s=>s.m+'@'+s.ms)})}}
+ ST.keys=[0,1,2].map(i=>{const k=R.cles[i];return k?{t:deTok(k.texte,NAMES),c:k.t&&clips().some(c=>c.id===k.t.id)?k.t.id:''}:{t:'',c:''}});
+ ST.ai=true;saveST();render()}
+function aiPanel(){const box=$('aiBody');if(!AIRUN){box.innerHTML=`<p class="msgline">L'IA lit le dossier de faits calculé ici (chiffres agrégés, numéros de maillot, identifiants de séquences : ni noms ni vidéo), puis propose la phrase clé, les messages, les constats et les séquences des clips. Tout reste modifiable dans les éditeurs de chaque page.</p>`;return}
+ const {R,bad,NAMES,err,busy,partial}=AIRUN;
+ if(busy){box.innerHTML=`<p class="msgline">Analyse en cours…</p>${partial?`<p class="msgline">${esc(partial.slice(-300))}</p>`:''}`;return}
+ if(err){box.innerHTML=`<p class="msgline">L'analyse n'a pas abouti : ${esc(err)}</p>`;return}
+ let h=`<p class="msgline">Propositions appliquées aux pages. Écartez un constat pour le retirer du rapport ; réécrivez le reste dans les éditeurs.</p>`;
+ for(let p=2;p<=6;p++)R.pages[p].retenues.forEach(x=>{const on=(ST.sel[p]||[]).includes(x.t.id);h+=`<div class="cand" style="grid-template-columns:minmax(0,1fr) auto;margin-top:6px"><span><b>Page ${p} · ${esc(deTok(x.constat,NAMES))}</b><br><span class="msgline">${esc(x.t.txt.replace(/<[^>]+>/g,''))} · ${x.t.k}/${x.t.n} · ${x.seqs.length} séquence${x.seqs.length>1?'s':''} pour le clip${x.raison?' · '+esc(deTok(x.raison,NAMES)):''}</span></span><button class="btn" style="min-height:36px;font-size:13px${on?'':';opacity:.5'}" data-aidrop="${esc(x.t.id)}" data-p="${p}">${on?'Écarter':'Écarté'}</button></div>`});
+ if(bad.length)h+=`<div style="margin-top:10px"><b>Écarté par le contrôle</b> <span class="tag t-m">${bad.length}</span><br><span class="msgline">${bad.map(esc).join('<br>')}</span></div>`;
+ box.innerHTML=h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aidrop]');if(!b)return;const p=b.dataset.p,id=b.dataset.aidrop;
+ const cur=ST.sel[p]||[];if(cur.includes(id)){ST.sel[p]=cur.filter(x=>x!==id);delete ST.cst[id]}else{ST.sel[p]=cur.concat(id).slice(0,2);const x=AIRUN.R.pages[p].retenues.find(r=>r.t.id===id);if(x)ST.cst[id]=deTok(x.constat,AIRUN.NAMES)}
+ saveST();render();aiPanel()});
+async function runAI(){if(!MATCHES.length)return;if(!aiReady()){openSet('Pour lancer l’IA hors de Claude, saisissez une clé API.');return}const pack=dossier();AIRUN={busy:true};aiPanel();$('aiBox').open=true;$('aiBtn').disabled=true;
+ try{const input=AI_RULES+'\n\nDOSSIER :\n'+JSON.stringify(pack.D);
+  const res=await aiAsk(input,{onText:t=>{AIRUN.partial=t;aiPanel()}});
+  const m=/\{[\s\S]*\}/.exec(res.text||'');if(!m)throw{message:'réponse illisible'};const out=JSON.parse(m[0]);
+  const v=validate(out,pack);AIRUN={R:v.R,bad:v.bad,NAMES:pack.NAMES};applyAI(v.R,pack.NAMES)}
+ catch(err){AIRUN={err:aiErr(err)}}
+ $('aiBtn').disabled=false;aiPanel()}
+$('aiBtn').addEventListener('click',runAI);
+/* ---------- 11. Application : analyses enregistrées, import multiple ou successif, IA hors de Claude, questions à l'IA ---------- */
+const APP_VER='1.2.2',IA_MODEL='claude-opus-5-5',IA_KEY='rapport-ia-key';
+const BLANK=()=>({phrase:'',words:['','',''],keys:[{t:'',c:''},{t:'',c:''},{t:'',c:''}],msg:{},sel:{}});
+let CUR=null,DB=null,MEMDB={},SAVE_T=null,CHATBUSY=false;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fmtD=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+/* stockage : IndexedDB sur l'appareil ; en mémoire si le navigateur le refuse (aperçu dans Claude) */
+function idb(){return new Promise(ok=>{try{const r=indexedDB.open('rapport-adversaire',1);r.onupgradeneeded=()=>r.result.createObjectStore('analyses',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null);r.onblocked=()=>ok(null)}catch(_){ok(null)}})}
+function tx(mode,f){return new Promise((ok,ko)=>{const t=DB.transaction('analyses',mode);const q=f(t.objectStore('analyses'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)})}
+async function dbAll(){if(!DB)return Object.values(MEMDB).map(clone);return(await tx('readonly',st=>st.getAll()))||[]}
+async function dbGet(id){if(!DB)return MEMDB[id]?clone(MEMDB[id]):null;return await tx('readonly',st=>st.get(id))}
+async function dbPutLocal(a){const c=clone(a);if(!DB){MEMDB[a.id]=c;return}await tx('readwrite',st=>st.put(c))}
+async function dbDelLocal(id){if(!DB){delete MEMDB[id];return}await tx('readwrite',st=>st.delete(id))}
+async function dbPut(a){await dbPutLocal(a);markDirty(a.id,false)}
+async function dbDel(id){await dbDelLocal(id);markDirty(id,true)}
+function newRec(){const t=Date.now();return{format:'rapport-adversaire',v:1,id:uid(),title:'',auto:'',team:'',created:t,updated:t,src:[],panel:null,st:{},chat:[],mids:[],ts:{},by:{},removed:{}}}
+function autoTitle(){if(!ALLM.length)return 'Nouvelle analyse';return TEAM+' · '+MATCHES.length+' match'+(MATCHES.length>1?'s':'')+(VSUS.length?' + contre nous':'')}
+
+/* ---- fusion de deux versions d'une même analyse (fichier .rapport reçu, plus tard synchro) ----
+   matchs : réunion (un retrait l'emporte s'il est plus récent que l'ajout) ; textes : champ par champ, le plus récent gagne ; questions IA : réunion. */
+const who=()=>{try{return localStorage.getItem('rapport-auteur')||'?'}catch(_){return '?'}};
+function flat(o,p,out){out=out||{};if(o===null||typeof o!=='object'||(Array.isArray(o)&&o.every(v=>v===null||typeof v!=='object'))||(p&&!Object.keys(o).length)){out[p]=JSON.stringify(o);return out}
+ Object.keys(o).forEach(k=>flat(o[k],p?p+'.'+k:k,out));return out}
+function unflat(F){const root={};Object.entries(F).forEach(([p,v])=>{const ks=p.split('.');let o=root;ks.forEach((k,i)=>{if(i===ks.length-1)o[k]=JSON.parse(v);else{if(o[k]==null||typeof o[k]!=='object')o[k]=(k==='keys'||k==='words')&&!i?[]:{};o=o[k]}})});return root}
+function stamp(rec,team,oldST,newST){rec.ts=rec.ts||{};rec.by=rec.by||{};rec.prev=rec.prev||{};const A=flat(oldST,''),B=flat(newST,''),t=Date.now(),w=who();
+ new Set(Object.keys(A).concat(Object.keys(B))).forEach(k=>{if(A[k]!==B[k]){const kk=team+'|'+k;if(rec.ts[kk]!==t)rec.prev[kk]=rec.ts[kk]||0;rec.ts[kk]=t;rec.by[kk]=w}})}
+function mergeRec(L,R){const M=clone(L);M.ts=M.ts||{};M.by=M.by||{};M.prev=M.prev||{};const lP=L.prev||{},rP=R.prev||{};M.removed=Object.assign({},L.removed||{});const rT=R.ts||{},rB=R.by||{};let addM=0,rmM=0,txt=0,chat=0;const conf=[];
+ Object.entries(R.removed||{}).forEach(([k,t])=>{if(!(M.removed[k]>=t))M.removed[k]=t});
+ (R.src||[]).forEach(f=>{const k=f.mid||f.name;const i=M.src.findIndex(x=>(x.mid||x.name)===k);if(i<0){if(!(M.removed[k]>(f.at||0))){M.src.push(f);addM++}}else if((f.at||0)>(M.src[i].at||0))M.src[i]=f});
+ M.src=M.src.filter(f=>{const k=f.mid||f.name;const gone=M.removed[k]>(f.at||0);if(gone)rmM++;return !gone});
+ const teams=new Set(Object.keys(L.st||{}).concat(Object.keys(R.st||{})));M.st={};M.lost=(L.lost||[]).concat(R.lost||[]);
+ teams.forEach(tm=>{const A=flat((L.st||{})[tm]||{},''),B=flat((R.st||{})[tm]||{},''),F={};
+  new Set(Object.keys(A).concat(Object.keys(B))).forEach(k=>{const kk=tm+'|'+k,ta=(L.ts||{})[kk]||0,tb=rT[kk]||0;
+   if(!(k in B)){F[k]=A[k];return}if(!(k in A)){F[k]=B[k];if(tb){M.ts[kk]=tb;M.by[kk]=rB[kk]}txt++;return}
+   if(A[k]===B[k]){F[k]=A[k];return}
+   const cf=ta&&tb&&(tb>ta?(rP[kk]||0)!==ta:(lP[kk]||0)!==tb);if(cf)conf.push(LBL(k));
+   if(tb>ta){F[k]=B[k];M.ts[kk]=tb;M.by[kk]=rB[kk];M.prev[kk]=rP[kk]||0;txt++;if(cf)M.lost.push({k:kk,v:JSON.parse(A[k]),by:(L.by||{})[kk],at:ta})}
+   else{F[k]=A[k];if(cf)M.lost.push({k:kk,v:JSON.parse(B[k]),by:rB[kk],at:tb})}});
+  M.st[tm]=unflat(F)});
+ if((rT.title||0)>((L.ts||{}).title||0)){M.title=R.title;M.ts.title=rT.title;M.by.title=rB.title}
+ if(R.panel&&!M.panel)M.panel=R.panel;
+ const seen=new Set((M.chat||[]).map(c=>c.at+'|'+c.q));(R.chat||[]).forEach(c=>{if(!seen.has(c.at+'|'+c.q)){M.chat.push(c);chat++}});M.chat.sort((a,b)=>a.at-b.at);
+ {const sn=new Set();M.lost=M.lost.filter(x=>{const k=x.k+'|'+x.at;if(sn.has(k))return false;sn.add(k);return true}).slice(-30)}M.updated=Math.max(L.updated||0,R.updated||0);M.mids=M.src.filter(f=>f.on).map(f=>f.mid||f.name);
+ return{rec:M,addM,rmM,txt,chat,conf:[...new Set(conf)]}}
+
+/* ---- versions écartées lors d'une fusion : consultables et récupérables ---- */
+function setPath(o,p,v){const ks=p.split('.');ks.slice(0,-1).forEach((k,i)=>{if(o[k]==null)o[k]=(k==='keys'||k==='words')&&!i?[]:{};o=o[k]});o[ks.at(-1)]=v}
+const LBL=k=>k.replace(/^phrase$/,'phrase clé').replace(/^msg\.(\d+)$/,'message page $1').replace(/^keys\.(\d+)\.t$/,(_,i)=>'clé '+(+i+1)).replace(/^words\.(\d+)$/,(_,i)=>'mot '+(+i+1)).replace(/^cst\..*$/,'constat');
+function lostRender(){let box=$('lostBox');if(!box){box=document.createElement('details');box.className='box';box.id='lostBox';$('aiBox').after(box)}
+ const L=(CUR&&CUR.lost||[]).map((x,i)=>({...x,i})).filter(x=>x.k.startsWith(TEAM+'|')&&typeof x.v==='string'&&x.v);box.hidden=!L.length;if(!L.length)return;
+ box.innerHTML=`<summary>Versions écartées (${L.length})</summary><p class="msgline">Textes modifiés des deux côtés lors d’une fusion : la version la plus récente est dans le rapport, l’autre est ici.</p>`+L.reverse().map(x=>`<div class="cand" style="grid-template-columns:minmax(0,1fr) auto;margin-top:8px"><span><b>${esc(LBL(x.k.split('|')[1]))}</b> · ${esc(x.by||'?')}, ${fmtD(x.at)}<br>${esc(x.v)}</span><span class="hrow"><button class="btn s o" data-lost="${x.i}">Reprendre</button><button class="btn s o" data-lostx="${x.i}">Oublier</button></span></div>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lost],[data-lostx]');if(!b||!CUR)return;const i=+(b.dataset.lost??b.dataset.lostx);const x=CUR.lost[i];if(!x)return;
+ if(b.dataset.lost!=null){const cur=JSON.parse(JSON.stringify(ST));setPath(ST,x.k.split('|')[1],x.v);CUR.lost.splice(i,1);saveST();render();void cur}else{CUR.lost.splice(i,1);scheduleSave()}lostRender()});
+/* ---- synchronisation : Firebase (Firestore + comptes), données chiffrées sur l'appareil (AES-GCM, clé tirée de la phrase de l'équipe) ----
+   L'appareil garde tout en local (IndexedDB) : hors ligne, rien ne change pour l'utilisateur. Chaque analyse modifiée est marquée « à envoyer » ;
+   à l'envoi, l'appli relit la version en ligne, fusionne (mergeRec) et réécrit, dans une transaction. Les changements de l'autre arrivent en direct. */
+const SY={app:null,auth:null,db:null,user:null,key:null,state:'off',err:'',dirty:{},unsub:null,timer:null,busy:false,waiting:null,last:0};
+try{SY.dirty=JSON.parse(localStorage.getItem('rapport-sync-dirty')||'{}')}catch(_){}
+const enc8=new TextEncoder(),dec8=new TextDecoder();
+function syncCfg(){try{const s=localStorage.getItem('rapport-sync-cfg');if(s)return JSON.parse(s)}catch(_){}return window.SYNC_CONFIG||null}
+function parseCfg(t){t=String(t||'').trim();if(!t)return null;try{return JSON.parse(t)}catch(_){}
+ const o={};t.replace(/([A-Za-z]+)\s*:\s*["']([^"']+)["']/g,(_,k,v)=>{o[k]=v});return o.apiKey&&o.projectId?o:null}
+async function teamKey(ph){const base=await crypto.subtle.importKey('raw',enc8.encode(ph),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc8.encode('rapport-adversaire/v1'),iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function gzip(u,on){const s=new Blob([u]).stream().pipeThrough(on?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer())}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12));const z=await gzip(enc8.encode(JSON.stringify(o)),1);return b64(iv)+'.'+b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},SY.key,z)))}
+async function unseal(s){const[a,b]=String(s).split('.');const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(a)},SY.key,unb64(b));return JSON.parse(dec8.decode(await gzip(new Uint8Array(z),0)))}
+/* empreinte du contenu utile, pour savoir si une fusion apporte quelque chose */
+function canon(a){if(!a)return '';const F=[];Object.entries(a.st||{}).forEach(([t,s])=>{const f=flat(s,'');Object.keys(f).sort().forEach(k=>F.push(t+'|'+k+'='+f[k]))});
+ return JSON.stringify([a.title||'',(a.src||[]).map(f=>(f.mid||f.name)+'@'+(f.at||0)+(f.on?1:0)).sort(),F,(a.chat||[]).map(c=>c.at+'|'+c.q).sort(),Object.keys(a.removed||{}).sort(),!!a.panel,(a.lost||[]).length])}
+function markDirty(id,del){if(!syncCfg())return;SY.dirty[id]={del:!!del,t:Date.now()};try{localStorage.setItem('rapport-sync-dirty',JSON.stringify(SY.dirty))}catch(_){}syncPaint();schedulePush()}
+function clearDirty(id,t){if(SY.dirty[id]&&SY.dirty[id].t<=t){delete SY.dirty[id];try{localStorage.setItem('rapport-sync-dirty',JSON.stringify(SY.dirty))}catch(_){}}}
+function schedulePush(ms){clearTimeout(SY.timer);SY.timer=setTimeout(pushAll,ms??1500)}
+function syncText(long){const n=Object.keys(SY.dirty).length;const s=SY.state;
+ if(s==='off')return long?'Synchronisation non configurée sur cet appareil : les analyses restent ici (Exporter / Ouvrir un fichier .rapport pour les échanger).':'';
+ if(s==='login')return long?'Configurée : connectez-vous (e-mail, mot de passe, phrase de l’équipe).':'Synchro : se connecter';
+ if(s==='err')return 'Synchro : '+SY.err;
+ if(s==='offline'||!navigator.onLine)return 'Hors ligne'+(n?' · '+n+' en attente':'');
+ if(SY.busy||n)return 'Synchro…'+(n?' '+n+' en attente':'');
+ return 'Synchro à jour'+(long&&SY.user?' · connecté : '+SY.user.email:'')}
+function syncPaint(){const p=$('syncPill');if(!p)return;const t=syncText(false);p.hidden=!t;p.textContent=t;
+ p.style.setProperty('--pc',SY.state==='err'?'#E3343F':(SY.state==='offline'||!navigator.onLine||SY.state==='login')?'#F5A524':(SY.busy||Object.keys(SY.dirty).length)?'#7FA8FF':'#C6F432')}
+$('syncPill').addEventListener('click',()=>openSet());
+async function fbLoad(){if(!window.FB)await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='assets/firebase.js';sc.onload=ok;sc.onerror=()=>ko(new Error('module de synchro introuvable'));document.head.appendChild(sc)})}
+async function syncInit(){const cfg=syncCfg();if(!cfg){SY.state='off';syncPaint();return false}if(SY.app)return true;
+ await fbLoad();SY.app=FB.initializeApp(cfg,'rapport');SY.auth=FB.getAuth(SY.app);SY.db=FB.getFirestore(SY.app);
+ if(cfg.emulator){FB.connectAuthEmulator(SY.auth,'http://127.0.0.1:9099',{disableWarnings:true});FB.connectFirestoreEmulator(SY.db,'127.0.0.1',8080)}
+ FB.onAuthStateChanged(SY.auth,u=>{SY.user=u;if(u)syncReady();else{SY.state='login';if(SY.unsub){SY.unsub();SY.unsub=null}syncPaint()}});return true}
+async function syncBoot(){try{if(!syncCfg()){syncPaint();return}SY.state='login';syncPaint();await syncInit()}catch(e){SY.state='err';SY.err=String(e.message||e).slice(0,80);syncPaint()}}
+async function syncReady(){let ph='';try{ph=localStorage.getItem('rapport-sync-phrase')||''}catch(_){}
+ if(!ph){SY.state='err';SY.err='phrase de l’équipe absente (Réglages)';syncPaint();return}
+ try{SY.key=await teamKey(ph);const ref=FB.doc(SY.db,'meta','controle');const s=await FB.getDoc(ref);
+  if(s.exists()){try{await unseal(s.data().c)}catch(_){SY.key=null;SY.state='err';SY.err='phrase de l’équipe différente de celle des autres appareils';syncPaint();return}}
+  else await FB.setDoc(ref,{c:await seal({ok:'rapport-adversaire'})});
+  const seed='rapport-sync-seeded:'+SY.user.uid+':'+syncCfg().projectId;if(!localStorage.getItem(seed)){(await dbAll()).forEach(a=>{SY.dirty[a.id]={del:false,t:Date.now()}});localStorage.setItem(seed,'1');localStorage.setItem('rapport-sync-dirty',JSON.stringify(SY.dirty))}
+  SY.state='on';syncPaint();listen();schedulePush(200)}
+ catch(e){SY.state=/offline|unavailable|network/i.test(String(e.code||e.message))?'offline':'err';SY.err=fbErr(e);syncPaint();setTimeout(()=>{if(SY.user&&SY.state!=='on')syncReady()},30000)}}
+function fbErr(e){const c=String(e&&e.code||'');if(/wrong-password|invalid-credential|user-not-found|invalid-email/.test(c))return 'e-mail ou mot de passe refusé';if(/permission-denied/.test(c))return 'accès refusé (compte non autorisé dans les règles)';if(/unavailable|network/.test(c))return 'pas de réseau';if(/too-many/.test(c))return 'trop d’essais, réessayez plus tard';return String(e&&e.message||e).slice(0,90)}
+async function syncConnect(){const cfg=parseCfg($('cfgIn').value)||syncCfg();const em=$('emIn').value.trim(),pw=$('pwIn').value,ph=$('phIn').value;
+ if(!cfg){SY.state='err';SY.err='configuration Firebase illisible';syncPaint();return}
+ const old=syncCfg();localStorage.setItem('rapport-sync-cfg',JSON.stringify(cfg));if(ph)localStorage.setItem('rapport-sync-phrase',ph);if(em)localStorage.setItem('rapport-sync-email',em);
+ if(old&&old.projectId!==cfg.projectId&&SY.app){location.reload();return}
+ try{SY.state='login';syncPaint();await syncInit();if(em&&pw&&(!SY.user||SY.user.email!==em))await FB.signInWithEmailAndPassword(SY.auth,em,pw);else if(SY.user)await syncReady()}
+ catch(e){SY.state='err';SY.err=fbErr(e);syncPaint()}}
+async function syncLogout(){try{if(SY.auth)await FB.signOut(SY.auth)}catch(_){}try{localStorage.removeItem('rapport-sync-phrase')}catch(_){}SY.key=null;SY.state=syncCfg()?'login':'off';syncPaint()}
+/* envoi : fusion avec la version en ligne dans une transaction */
+async function pushOne(id,del){const ref=FB.doc(SY.db,'analyses',id);let out=null;
+ await FB.runTransaction(SY.db,async t=>{const snap=await t.get(ref);let rec=del?null:await dbGet(id);out=null;
+  if(snap.exists()){const d=snap.data();
+   if(d.d){if(!rec||rec.updated<=d.u){out={gone:true};return}}
+   else if(rec){const R=await unseal(d.c);rec=mergeRec(rec,R).rec}}
+  if(!rec){t.set(ref,{d:true,u:Date.now(),by:who()});out={gone:true};return}
+  t.set(ref,{d:false,u:rec.updated,by:who(),c:await seal(rec)});out={rec}});
+ return out}
+async function pushAll(){if(SY.state!=='on'||SY.busy||!SY.key)return;const ids=Object.keys(SY.dirty);if(!ids.length){syncPaint();return}
+ SY.busy=true;syncPaint();
+ for(const id of ids){const it=SY.dirty[id];if(!it)continue;
+  try{const r=await pushOne(id,it.del);clearDirty(id,it.t);if(r&&r.gone){await dbDelLocal(id);if(CUR&&CUR.id===id&&!$('work').hidden){CUR=null;home()}}else if(r&&r.rec){await dbPutLocal(r.rec);applyRemote(r.rec)}}
+  catch(e){if(/unavailable|offline|network/i.test(String(e.code||e.message))){SY.busy=false;syncPaint();schedulePush(30000);return}SY.err=fbErr(e);SY.state='err';break}}
+ SY.busy=false;SY.last=Date.now();syncPaint();if(!$('home').hidden)home()}
+/* réception en direct */
+function listen(){if(SY.unsub)SY.unsub();SY.unsub=FB.onSnapshot(FB.collection(SY.db,'analyses'),snap=>{snap.docChanges().forEach(ch=>{if(ch.doc.metadata.hasPendingWrites)return;onRemote(ch.doc.id,ch.doc.data()).catch(e=>console.warn('synchro',e))})},e=>{SY.state='err';SY.err=fbErr(e);syncPaint()})}
+async function onRemote(id,d){const local=await dbGet(id);
+ if(d.d){if(local&&local.updated<=d.u&&!SY.dirty[id]){await dbDelLocal(id);if(CUR&&CUR.id===id&&!$('work').hidden){CUR=null;home();$('storeMsg').textContent='Cette analyse a été supprimée sur un autre appareil.'}else if(!$('home').hidden)home()}return}
+ let R;try{R=await unseal(d.c)}catch(_){SY.state='err';SY.err='donnée illisible (phrase de l’équipe ?)';syncPaint();return}
+ if(!local){await dbPutLocal(R);if(!$('home').hidden)home();return}
+ if(canon(local)===canon(R))return;
+ const M=mergeRec(local,R).rec;await dbPutLocal(M);if(canon(M)!==canon(R))markDirty(id,false);
+ if(CUR&&CUR.id===id)applyRemote(M,d.by);else if(!$('home').hidden)home()}
+/* une analyse ouverte reçoit les changements de l'autre ; si l'on est en train d'écrire, on attend la fin de la saisie */
+function applyRemote(M,by){if(!CUR||CUR.id!==M.id||$('work').hidden)return;if(canon(CUR)===canon(M))return;
+ const ae=document.activeElement;if(ae&&$('work').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){SY.waiting={M,by};return}
+ const merged=mergeRec(CUR,M).rec;CUR=merged;$('aTitle').value=CUR.title||'';rebuild('user');chatRender();lostRender();
+ $('saveMsg').textContent='Mise à jour reçue'+(by&&by!==who()?' de '+by:'')+' à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+document.addEventListener('focusout',()=>setTimeout(()=>{const w=SY.waiting;if(!w)return;const ae=document.activeElement;if(ae&&$('work').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;SY.waiting=null;applyRemote(w.M,w.by)},300));
+window.addEventListener('online',()=>{if(SY.state==='offline'&&SY.user)syncReady();else{syncPaint();schedulePush(500)}});
+window.addEventListener('offline',syncPaint);
+setInterval(()=>{if(SY.state==='on'&&Object.keys(SY.dirty).length)schedulePush(0)},60000);
+
+/* ---- vues ---- */
+function showView(v){$('home').hidden=v!=='home';$('work').hidden=v!=='work';$('homeBtn').hidden=v!=='work';if(v!=='work'){$('chat').hidden=true}window.scrollTo(0,0)}
+function searchText(a){return[a.title,a.auto,a.team,(a.mids||[]).join(' '),a.src.map(f=>f.name).join(' '),Object.values(a.st||{}).map(x=>[x.phrase,(x.words||[]).join(' '),Object.values(x.msg||{}).join(' '),(x.keys||[]).map(k=>k.t).join(' ')].join(' ')).join(' '),(a.chat||[]).map(c=>c.q+' '+c.a).join(' ')].join(' ')}
+async function home(){showView('home');const q=norm($('q').value).trim();let L=await dbAll();const tot=L.length;
+ if(q){const W=q.split(/\s+/);L=L.filter(a=>{const t=norm(searchText(a));return W.every(w=>t.includes(w))})}
+ const k=$('sort').value;L.sort(k==='team'?(a,b)=>(a.team||'').localeCompare(b.team||'')||b.updated-a.updated:k==='title'?(a,b)=>(a.title||a.auto).localeCompare(b.title||b.auto,'fr'):(a,b)=>b.updated-a.updated);
+ $('alist').innerHTML=L.length?L.map(a=>{const st=a.st&&a.st[a.team]||{};const n=(a.mids||[]).length;return `<div class="acard"><div><h3>${esc(a.title||a.auto||'Sans titre')}</h3>
+  <p class="msgline">${a.team?'<b>'+esc(a.team)+'</b> · ':''}${n} match${n>1?'s':''} · modifiée le ${fmtD(a.updated)}${st.ai?' · rédigée avec l’IA':''}${(a.chat||[]).length?' · '+a.chat.length+' question'+(a.chat.length>1?'s':'')+' à l’IA':''}</p>
+  ${n?`<p class="msgline">${a.mids.map(esc).join(' · ')}</p>`:''}${st.phrase?`<p class="msgline"><i>« ${esc(st.phrase)} »</i></p>`:''}</div>
+  <div class="hrow"><button class="btn s" data-open="${a.id}">Ouvrir</button><button class="btn s o" data-dup="${a.id}">Dupliquer</button><button class="btn s o" data-exp="${a.id}">Exporter</button><button class="btn s o" data-del="${a.id}">Supprimer</button></div></div>`}).join('')
+  :`<div class="box msgline">${q?'Aucune analyse ne correspond à « '+esc($('q').value)+' ».':'Aucune analyse enregistrée sur cet appareil. Touchez « Nouvelle analyse » puis ajoutez les CSV des matchs.'}</div>`;
+ $('storeMsg').textContent=(DB?tot+' analyse'+(tot>1?'s':'')+' enregistrée'+(tot>1?'s':'')+' sur cet appareil. ':'Ici, le navigateur refuse l’enregistrement : les analyses tiennent le temps de la session, exportez-les en .rapport pour les garder. ')+'Pour passer une analyse d’un appareil à l’autre (PC ↔ iPad) : Exporter, puis « Ouvrir un fichier .rapport ».'}
+$('q').addEventListener('input',()=>home());$('sort').addEventListener('change',()=>home());
+$('homeBtn').addEventListener('click',async()=>{await flush();home()});
+$('alist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.open)return openA(b.dataset.open);
+ if(b.dataset.dup){const a=await dbGet(b.dataset.dup);if(a){await dbPut(dupRec(a));home()}return}
+ if(b.dataset.exp){const a=await dbGet(b.dataset.exp);if(a)exportRec(a);return}
+ if(b.dataset.del){if(b.dataset.armed){await dbDel(b.dataset.del);home()}else{b.dataset.armed='1';b.textContent='Confirmer la suppression';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Supprimer';b.classList.remove('warn')}},4000)}}});
+
+/* ---- ouvrir, créer, dupliquer, exporter ---- */
+async function openA(id){await flush();const a=await dbGet(id);if(!a)return home();CUR=a;CUR.chat=CUR.chat||[];CUR.st=CUR.st||{};enterWork('user')}
+async function newA(){await flush();CUR=newRec();enterWork('user')}
+function enterWork(label){PANEL=CUR.panel?readPanel(CUR.panel):null;AIRUN=null;$('aTitle').value=CUR.title||'';showView('work');rebuild(label);chatRender();aiPanel();lostRender();
+ if(!CUR.src.length)$('srcmsg').textContent='Analyse vide. Ajoutez les CSV : plusieurs d’un coup, ou un par un, au fil des matchs. L’analyse s’enregistre seule dès le premier match.'}
+function dupRec(a){const t=Date.now();return Object.assign(clone(a),{id:uid(),title:(a.title||a.auto||'Analyse')+' (copie)',created:t,updated:t})}
+function exportRec(a){const name=(a.title||a.auto||'analyse').replace(/[\\/:*?"<>|]+/g,'-').trim()+'.rapport';
+ const blob=new Blob([JSON.stringify(a)],{type:'application/json'});
+ try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){navigator.share({files:[file],title:name}).catch(()=>{});return}}catch(_){}
+const url=URL.createObjectURL(blob);const l=document.createElement('a');l.href=url;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+$('newBtn').addEventListener('click',newA);$('newBtn2').addEventListener('click',newA);
+$('dupBtn').addEventListener('click',async()=>{if(!CUR||!CUR.src.length)return;await flush();const d=dupRec(CUR);await dbPut(d);CUR=d;enterWork('user');$('saveMsg').textContent='Copie créée : les changements partent maintenant dans la copie.'});
+$('expBtn').addEventListener('click',async()=>{if(!CUR||!CUR.src.length)return;await flush();exportRec(CUR)});
+$('pdfBtn').addEventListener('click',()=>{if(ALLM.length)window.print()});
+$('aTitle').addEventListener('input',()=>{if(CUR){CUR.title=$('aTitle').value.trim();CUR.ts=CUR.ts||{};CUR.by=CUR.by||{};CUR.ts.title=Date.now();CUR.by.title=who();scheduleSave()}});
+$('rapIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const out=[];
+ for(const f of fs){let x;try{x=JSON.parse(await f.text());if(x.format!=='rapport-adversaire'||!Array.isArray(x.src))throw 0}catch(_){out.push(f.name+' : illisible');continue}
+  const ex=await dbGet(x.id);const nm=x.title||x.auto||f.name;
+  if(!ex){await dbPut(x);out.push('« '+nm+' » ajoutée');continue}
+  const M=mergeRec(ex,x);await dbPut(M.rec);
+  const d=[];if(M.addM)d.push(M.addM+' match'+(M.addM>1?'s':'')+' ajouté'+(M.addM>1?'s':''));if(M.rmM)d.push(M.rmM+' retiré'+(M.rmM>1?'s':''));if(M.txt)d.push(M.txt+' texte'+(M.txt>1?'s':'')+' mis à jour');if(M.chat)d.push(M.chat+' question'+(M.chat>1?'s':'')+' à l’IA');
+  out.push('« '+nm+' » fusionnée : '+(d.length?d.join(', '):'rien de nouveau')+(M.conf.length?'. Attention, modifié des deux côtés : '+M.conf.join(', ')+' (version la plus récente gardée, l’autre est dans « Versions écartées »)':''))}
+ await home();$('storeMsg').textContent=out.join(' · ')});
+$('demoBtn').addEventListener('click',async()=>{await flush();try{const names=['M1_DEN-NOR','M2_DEN-POR','M3_DEN-EGY','M4_DEN-ITA','M5_FRA-DEN'];CUR=newRec();CUR.title='Exemple · DEN (matchs simulés)';
+  for(const nm of names){const r=await fetch('data/'+nm+'.csv');if(!r.ok)throw 0;const text=await r.text();const m=buildMatch(nm+'.csv',parseCSV(text));CUR.src.push({name:nm+'.csv',text,on:true,mid:m.id})}
+  enterWork('demo');saveST()}catch(_){$('storeMsg').textContent='Les fichiers d’exemple ne sont pas joints à cette version.'}});
+
+/* ---- import : plusieurs fichiers d'un coup, ou un par un ; un match déjà présent est remplacé ---- */
+async function importFiles(fs){if(!CUR)CUR=newRec();let add=0,rp=0,pan=0;const bad=[];
+ for(const f of fs){const txt=await f.text();
+  if(/\.(taggingproject|xml)$/i.test(f.name)){CUR.panel=txt;PANEL=readPanel(txt);pan++;continue}
+  if(!/\.csv$/i.test(f.name)){bad.push(f.name);continue}
+  let m=null;try{m=buildMatch(f.name,parseCSV(txt))}catch(_){}
+  if(!m||!m.seqs.length){bad.push(f.name);continue}
+  const rec={name:f.name,text:txt,on:true,mid:m.id,at:Date.now(),by:who()};if(CUR.removed)delete CUR.removed[m.id];const i=CUR.src.findIndex(x=>x.name===f.name||x.mid===m.id);
+  if(i>=0){CUR.src[i]=rec;rp++}else{CUR.src.push(rec);add++}}
+ rebuild('user');scheduleSave();
+ const P=[];if(add)P.push(add+' match'+(add>1?'s':'')+' ajouté'+(add>1?'s':''));if(rp)P.push(rp+' remplacé'+(rp>1?'s':'')+' (même match)');if(pan)P.push('panneau lu');if(bad.length)P.push('illisible : '+bad.join(', '));
+ if(P.length)$('srcmsg').textContent=P.join(' · ')+'.'}
+$('files').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)await importFiles(fs)});
+['dragenter','dragover'].forEach(ev=>$('work').addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();$('dropHint').classList.add('on')}}));
+['dragleave','drop'].forEach(ev=>$('work').addEventListener(ev,()=>$('dropHint').classList.remove('on')));
+$('work').addEventListener('drop',async e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();await importFiles([...e.dataTransfer.files])});
+$('mtab').addEventListener('change',e=>{const c=e.target.closest('[data-src]');if(!c)return;CUR.src[+c.dataset.src].on=c.checked;rebuild('user');scheduleSave()});
+$('mtab').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;
+ if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Retirer ?';b.style.fontSize='12px';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='×';b.style.fontSize=''}},3000);return}
+ const f=CUR.src.splice(+b.dataset.rm,1)[0];CUR.removed=CUR.removed||{};CUR.removed[f.mid||f.name]=Date.now();rebuild('user');scheduleSave();$('srcmsg').textContent=(f.mid||f.name)+' retiré de l’analyse.'});
+/* recalcule tout à partir des fichiers inclus ; l'équipe étudiée et les textes déjà écrits sont gardés */
+function rebuild(label){const list=[];CUR.src.forEach(f=>{if(!f.on)return;try{const m=buildMatch(f.name,parseCSV(f.text));m.srcName=f.name;if(m.seqs.length)list.push(m)}catch(_){}});
+ ALLM=list;
+ if(!list.length){MATCHES=[];VSUS=[];TEND=[];table();$('teamSel').innerHTML='';$('teamSel').hidden=true;$('pages').innerHTML='<p class="emptyw">Le rapport apparaîtra ici dès le premier match ajouté.</p>';$('aiBox').hidden=true;$('chatFab').hidden=true;$('chat').hidden=true;$('aTitle').placeholder='Titre de l’analyse';return}
+ $('teamSel').hidden=false;const teams={};ALLM.forEach(m=>m.teams.forEach(t=>teams[t]=(teams[t]||0)+1));
+ TEAM=CUR.team&&teams[CUR.team]?CUR.team:Object.entries(teams).sort((a,b)=>b[1]-a[1])[0][0];CUR.team=TEAM;splitVs();ST=BLANK();start(label);
+ $('aTitle').placeholder=autoTitle()}
+$('teamSel').addEventListener('change',e=>{TEAM=e.target.value;CUR.team=TEAM;splitVs();ST=BLANK();start('user');$('aTitle').placeholder=autoTitle();scheduleSave()});
+
+/* ---- enregistrement automatique ---- */
+function scheduleSave(){if(!CUR||!CUR.src.length)return;clearTimeout(SAVE_T);$('saveMsg').textContent='Enregistrement…';SAVE_T=setTimeout(saveNow,500)}
+async function saveNow(){SAVE_T=null;if(!CUR||!CUR.src.length)return;CUR.updated=Date.now();CUR.auto=autoTitle();CUR.mids=ALLM.map(m=>m.id);
+ try{await dbPut(CUR);$('saveMsg').textContent=DB?'Enregistrée sur cet appareil à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Gardée pour cette session : exportez-la pour la conserver'}catch(_){$('saveMsg').textContent='Enregistrement impossible : exportez l’analyse'}}
+async function flush(){if(SAVE_T){clearTimeout(SAVE_T);await saveNow()}}
+window.addEventListener('pagehide',()=>{if(SAVE_T){clearTimeout(SAVE_T);saveNow()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SAVE_T){clearTimeout(SAVE_T);saveNow()}});
+
+/* ---- IA : dans Claude par la capacité « sample », sinon par l'API avec la clé de l'appareil ---- */
+const keyGet=()=>{try{return localStorage.getItem(IA_KEY)||''}catch(_){return ''}};
+const aiReady=()=>!!SAMPLE||!!keyGet();
+function loadScript(src){return new Promise((ok,ko)=>{if(window.Anthropic)return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>ko(new Error('chargement du module IA impossible (réseau ?)'));document.head.appendChild(sc)})}
+async function aiAsk(input,{onText,maxTokens=16000}={}){
+ if(SAMPLE){const r=await SAMPLE(input,{modelTier:'complex',cache:false,onText:({text})=>onText&&onText(text)});return{text:r.text||''}}
+ const key=keyGet();if(!key)throw new Error('Clé API absente : Réglages');
+ if(!window.Anthropic)await loadScript('assets/anthropic-sdk.js');
+ const client=new window.Anthropic({apiKey:key,dangerouslyAllowBrowser:true,timeout:600000,maxRetries:1});
+ const st=client.beta.messages.stream({model:IA_MODEL,max_tokens:maxTokens,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:{effort:'medium'},messages:[{role:'user',content:input}]});
+ let acc='';st.on('text',t=>{acc+=t;onText&&onText(acc)});
+ const msg=await st.finalMessage();
+ if(msg.stop_reason==='refusal')throw new Error('Réponse refusée par le modèle');
+ if(msg.stop_reason==='max_tokens')throw new Error('Réponse coupée (trop longue)');
+ return{text:(msg.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')}}
+function aiErr(e){const m=String(e&&e.message||e);if(e&&e.code==='rate_limited')return 'trop de demandes, réessayez dans une minute';if(e&&e.code==='not_granted')return 'accès à Claude refusé';
+ if(e&&e.status===401)return 'clé API refusée (Réglages)';if(e&&e.status===429)return 'trop de demandes ou plafond de dépense atteint';if(e&&e.status===400&&/credit/i.test(m))return 'crédits épuisés sur la console Anthropic';
+ if(/fetch|network|Connection|timed? ?out/i.test(m))return 'pas de réseau : le rapport reste complet sans l’IA';return m.slice(0,160)}
+function openSet(ctx){$('setCtx').textContent=ctx||(SAMPLE?'Dans Claude, l’IA passe par votre compte Claude : la clé ne sert que dans l’appli installée.':'');$('keyIn').value='';
+ const k=keyGet();$('keyMsg').textContent=k?'Clé enregistrée sur cet appareil : …'+k.slice(-4):'Aucune clé sur cet appareil.';$('verMsg').textContent='Rapport adversaire '+APP_VER;$('whoIn').value=who()==='?'?'':who();const sc=syncCfg();$('cfgIn').value=sc?JSON.stringify(sc):'';$('phIn').value='';$('pwIn').value='';$('emIn').value=SY.user?SY.user.email:(localStorage.getItem('rapport-sync-email')||'');$('syncMsg').textContent=syncText(true);$('setDlg').showModal()}
+$('setBtn').addEventListener('click',()=>openSet());
+$('setDlg').addEventListener('close',()=>{const v=$('setDlg').returnValue;if(v==='sync')syncConnect();if(v==='unsync')syncLogout();try{if(v==='save')localStorage.setItem('rapport-auteur',$('whoIn').value.trim());if(v==='save'&&$('keyIn').value.trim())localStorage.setItem(IA_KEY,$('keyIn').value.trim());if(v==='del')localStorage.removeItem(IA_KEY)}catch(_){}aiPanel();chatRender()});
+
+/* ---- Questions à l'IA, à l'issue d'une analyse ---- */
+const CHAT_RULES=`Tu es analyste vidéo de l'équipe de France masculine de handball. Le staff t'interroge sur un futur adversaire. Tu disposes du DOSSIER de faits calculés par l'application (JSON), du RAPPORT déjà rédigé et de l'ÉCHANGE précédent.
+Règles :
+- N'utilise QUE les chiffres du dossier. N'en calcule pas de nouveaux. Si la question demande un chiffre absent du dossier, dis-le simplement et indique ce qu'il faudrait taguer ou calculer pour l'obtenir.
+- Les joueurs sont des jetons comme [ISL14] : écris-les tels quels, jamais de nom. Les jetons [FRA7] sont nos joueurs.
+- Le bloc "contre_nous" porte sur notre dernier match contre eux : ne le mélange pas avec leurs habitudes.
+- Avec peu de matchs, reste prudent : parle de ces matchs, pas d'habitudes.
+- Réponds en français, court (120 mots au plus), direct, utile pour préparer le match. Pas de titres ; une courte liste est permise.`;
+const escRe=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function anonT(t,NAMES){let x=String(t||'');Object.entries(NAMES).sort((a,b)=>b[1].length-a[1].length).forEach(([k,p])=>{x=x.split(p).join(k);const sn=p.replace(/^\d+\./,'');if(sn.length>=3)x=x.replace(new RegExp('(^|[^\\p{L}])'+escRe(sn)+'(?![\\p{L}])','giu'),(_,a)=>a+k)});return x}
+function reportText(){return['Phrase clé : '+ST.phrase,'Mots : '+(ST.words||[]).filter(Boolean).join(', '),'Clés : '+(ST.keys||[]).map(k=>k.t).filter(Boolean).join(' / ')].concat(Object.entries(ST.msg||{}).filter(([,v])=>v).map(([p,v])=>'Message page '+p+' : '+v)).concat(Object.values(ST.cst||{}).filter(Boolean).map(v=>'Constat : '+v)).join('\n')}
+const PAGE_OPTS=[[0,'phrase clé (couverture)'],[1,'message page 1'],[2,'message page 2'],[3,'message page 3'],[4,'message page 4'],[5,'message page 5'],[6,'message page 6'],[7,'message page 7 (contre nous)'],[8,'message page 8 (contre nous)']];
+function chatRender(){if(!CUR)return;const L=$('chatL');const ready=aiReady();
+ const intro=`<div class="am">Posez une question sur cette analyse : l’IA répond à partir du dossier chiffré des ${MATCHES.length} match${MATCHES.length>1?'s':''}${VSUS.length?' et du match contre nous':''}. Une réponse utile peut devenir le message d’une page, après relecture.${ready?'':'<p class="msgline"><b>Pas encore de clé API sur cet appareil :</b> Réglages.</p>'}
+  <div class="chips" style="margin-top:8px">${['Que jouent-ils contre une défense étagée ?','Qui crée le plus en attaque placée ?','Comment marquent-ils après nos tirs manqués ?','Qu’est-ce qui change contre nous ?'].map(q=>`<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
+ L.innerHTML=intro+CUR.chat.map((c,i)=>`<div class="qm">${esc(c.q)}</div><div class="am">${c.err?'<b>Pas de réponse :</b> '+esc(c.err):esc(c.a)}${c.bad&&c.bad.length?`<p class="msgline" style="color:#E3343F">Chiffre absent du dossier : ${esc(c.bad.join(', '))} (à vérifier avant usage).</p>`:''}
+  ${c.err?'':`<div class="hrow"><select data-pg="${i}" aria-label="Page">${PAGE_OPTS.filter(([p])=>(p!==7&&p!==8)||VSUS.length).map(([p,l])=>`<option value="${p}">${l}</option>`).join('')}</select><button class="btn s o" type="button" data-use="${i}">Utiliser</button><button class="btn s o" type="button" data-cp="${i}">Copier</button></div>`}</div>`).join('')+(CHATBUSY?`<div class="am" id="chatLive">${esc(CHATBUSY===true?'…':CHATBUSY)}</div>`:'');
+ $('chatGo').disabled=!!CHATBUSY;L.scrollTop=L.scrollHeight}
+async function chatAsk(q){q=q.trim();if(!q||CHATBUSY||!MATCHES.length)return;if(!aiReady()){openSet('Pour interroger l’IA hors de Claude, saisissez une clé API.');return}
+ const pack=dossier();const qt=anonT(q,pack.NAMES);
+ const hist=CUR.chat.filter(c=>!c.err).slice(-6).map(c=>'Staff : '+c.qt+'\nAnalyste IA : '+c.ar).join('\n\n');
+ const input=CHAT_RULES+'\n\nDOSSIER :\n'+JSON.stringify(pack.D)+'\n\nRAPPORT :\n'+anonT(reportText(),pack.NAMES)+(hist?'\n\nÉCHANGE :\n'+hist:'')+'\n\nQUESTION DU STAFF :\n'+qt;
+ CHATBUSY=true;$('chatQ').value='';const rec={q,qt,at:Date.now()};CUR.chat.push(rec);chatRender();
+ try{const r=await aiAsk(input,{maxTokens:4000,onText:t=>{CHATBUSY=deTok(t,pack.NAMES)||'…';const el=$('chatLive');if(el){el.textContent=CHATBUSY;$('chatL').scrollTop=$('chatL').scrollHeight}}});
+  rec.ar=(r.text||'').trim();rec.a=deTok(rec.ar,pack.NAMES);
+  const allowed=new Set(numbersIn(JSON.stringify(pack.D)+' '+qt).concat(['1','2','3']));rec.bad=[...new Set(numbersIn(rec.ar).filter(x=>!allowed.has(x)&&!allowed.has(String(+x))))]}
+ catch(e){rec.err=aiErr(e)}
+ CHATBUSY=false;chatRender();scheduleSave()}
+$('chatF').addEventListener('submit',e=>{e.preventDefault();chatAsk($('chatQ').value)});
+$('chatQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();chatAsk($('chatQ').value)}});
+$('chatL').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ask)return chatAsk(b.dataset.ask);
+ const c=CUR.chat[+(b.dataset.use??b.dataset.cp)];if(!c)return;
+ if(b.dataset.cp!=null){try{await navigator.clipboard.writeText(c.a);b.textContent='Copié'}catch(_){b.textContent='Copie impossible'}return}
+ const p=+document.querySelector(`[data-pg="${b.dataset.use}"]`).value;if(p===0)ST.phrase=c.a;else{ST.msg=ST.msg||{};ST.msg[p]=c.a}saveST();render();b.textContent='Placé : à raccourcir dans l’éditeur'});
+$('chatClr').addEventListener('click',()=>{if(!CUR)return;CUR.chat=[];chatRender();scheduleSave()});
+$('chatFab').addEventListener('click',()=>{$('chat').hidden=false;chatRender();$('chatQ').focus()});
+$('chatX').addEventListener('click',()=>{$('chat').hidden=true});
+
+window.__app={get CUR(){return CUR},get ST(){return ST},get SY(){return SY}};
+/* ---- démarrage ---- */
+(async()=>{try{SAMPLE=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(_){SAMPLE=null}
+ DB=await idb();try{if(DB&&navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}
+ home();syncBoot();
+ fetch('data/M1_DEN-NOR.csv',{method:'HEAD'}).then(r=>{if(!r.ok)$('demoBtn').hidden=true}).catch(()=>{$('demoBtn').hidden=true});
+ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!window.claude)navigator.serviceWorker.register('sw.js')}catch(_){}})();
+window.__rapport={get T(){return TEND},get M(){return MATCHES},get V(){return VSUS},usData,clips,clipCSV,buildMatch,parseCSV};
+}
+</script>
+</body>
+</html>
